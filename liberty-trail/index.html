@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Silas's Liberty Trail</title>
+<meta name="claude:search" content="A 3D walk-through of the American Revolution for a 4th-grade social studies test: a trail with 13 stops, from the 13 Colonies to Yorktown and the Treaty of Paris. Visitors glide between low-poly dioramas, read kid-friendly cards with memory tricks and test tips, light up the stars of a 13-star flag, flip people and vocabulary cards, and take a practice quiz. A museum walk, study guide and review game in one.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--deep:#10284f;--blue:#1b3d7a;--buff:#f5e9c8;--red:#d7263d;--ink:#1c1c22;--soft:#c8d4ee}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:12px;scroll-behavior:smooth}
+body{margin:0;background:var(--deep);color:#fff;font:17px/1.55 Nunito,system-ui,-apple-system,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:'Alfa Slab One',Georgia,serif;font-weight:400;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,5vw,52px)}
+h2{font-size:clamp(28px,4vw,44px)}
+h3{font-size:clamp(21px,2.4vw,26px)}
+h4{font-size:21px;margin-bottom:8px}
+p{margin:.5em 0}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{font-size:clamp(17px,1.8vw,20px);max-width:62ch;color:var(--soft)}
+.scroll{overflow-x:auto;scrollbar-width:thin}
+.links{display:flex;gap:8px;margin-top:14px;padding-bottom:4px}
+.links a{flex:none;color:#fff;text-decoration:none;font-weight:800;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.1);min-height:44px;display:inline-flex;align-items:center}
+.links a:hover{background:rgba(255,255,255,.2)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:0 16px;background:none}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #ffd447;outline-offset:2px}
+.hd{padding-bottom:10px}
+.walk{padding-top:10px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:18px}
+.view{position:relative;height:min(70vh,660px);min-height:320px;border-radius:20px;overflow:hidden;background:linear-gradient(#4f8fd8,#f6dcae);user-select:none;-webkit-user-select:none}
+#gl{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.ov{position:absolute;background:rgba(16,40,79,.84);color:#fff;border-radius:999px;font-weight:800;font-size:15px}
+.chip{top:12px;left:12px;padding:9px 14px}
+.auto{top:10px;right:10px}
+.arr{top:50%;transform:translateY(-50%);width:54px;height:54px;padding:0;font-size:22px}
+#pv{left:10px}#nx{right:10px}
+.hint{left:12px;bottom:12px;padding:7px 12px;font-size:14px}
+.flagbox{right:12px;bottom:12px;border-radius:14px;padding:8px;display:grid;gap:4px;justify-items:center;font-size:13px}
+#flag{width:clamp(96px,13vw,150px);display:block;border-radius:3px}
+.fs{fill:#5d6fa8;transition:fill .5s}.fs.on{fill:#fff}
+.load{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;font:22px 'Alfa Slab One',Georgia,serif;color:#10284f}
+.yay{left:50%;top:20%;transform:translateX(-50%);padding:14px 22px;font-size:20px;text-align:center;border-radius:18px;background:var(--red);width:max-content;max-width:86%}
+.left{display:grid;gap:0}
+.dots{display:flex;gap:8px;padding:14px 2px 4px;position:relative}
+.dot{flex:none;background:rgba(255,255,255,.1);display:flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;border-radius:999px;text-align:left;line-height:1.15;font-size:14px;font-weight:800}
+.dot svg{width:22px;height:22px;flex:none}
+.dot small{display:block;color:var(--soft);font-size:13px;font-weight:700}
+.dot path{fill:#5d6fa8}.dot.seen path{fill:#fff}
+.dot.cur{background:#fff;color:var(--ink)}.dot.cur small{color:#4a4a55}.dot.cur path{fill:var(--red)}
+.card{background:var(--buff);color:var(--ink);border-radius:20px;display:flex;flex-direction:column;overflow:hidden}
+#cbody{flex:1;overflow:auto;padding:20px 22px 8px;min-height:0}
+.ch{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+.em{font-size:44px;line-height:1}
+.yr{color:var(--red);font:21px 'Alfa Slab One',Georgia,serif}
+.box{border-radius:14px;padding:10px 14px;margin:10px 0}
+.box b{display:block;font-size:15px;color:var(--blue)}
+.why{background:#fff}.like{background:#dfe8fb}.tip{background:#fde0e3}.tip b{color:#a3172a}
+.kw{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
+.kw span{background:var(--blue);color:#fff;border-radius:999px;padding:4px 11px;font-size:14px;font-weight:700}
+.cnav{display:flex;gap:8px;padding:12px 16px;border-top:1px solid rgba(0,0,0,.1);flex-wrap:wrap}
+.cnav button{background:#fff;color:var(--ink);font-weight:800;flex:1 1 auto}
+.cnav .go{background:var(--red);color:#fff}
+@media(min-width:901px){.card{contain:size}}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}.view{height:56vh}}
+@media(max-width:600px){#flag{width:72px}.hint{display:none}.chip,.auto{font-size:14px}}
+.chain{background:var(--blue)}
+.steps{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:22px}
+.step{flex:1 1 0;display:grid;justify-items:center;text-align:center;gap:6px;min-width:0}
+.ball{width:var(--s);height:var(--s);border-radius:50%;background:#fff;display:grid;place-items:center;font-size:calc(var(--s)*.44);box-shadow:inset -6px -8px 0 rgba(27,61,122,.12)}
+.step b{font:19px 'Alfa Slab One',Georgia,serif}
+.step span{color:var(--soft);font-size:15px;line-height:1.35}
+.ar{font-size:26px;color:var(--soft);flex:none}
+@media(max-width:760px){.steps{flex-direction:column;align-items:stretch}.step{grid-template-columns:96px minmax(0,1fr);justify-items:start;text-align:left;align-items:center}.step .ball{grid-row:span 2;justify-self:center}.ar{align-self:center;transform:rotate(90deg)}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-top:20px}
+.flip{perspective:900px;height:214px;padding:0;border-radius:18px;text-align:center;display:block;width:100%}
+.flip .in{position:relative;display:block;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;padding:14px;display:grid;place-content:center;gap:6px}
+.flip .f{background:var(--buff);color:var(--ink)}
+.flip .b{background:#fff;color:var(--ink);transform:rotateY(180deg);font-size:15px;line-height:1.42}
+.flip .b strong{color:var(--red);display:block;margin-bottom:4px}
+.flip .e{font-size:46px;line-height:1}
+.flip .f b{font:18px/1.15 'Alfa Slab One',Georgia,serif}
+.flip small{color:#5a5a66;font-size:13px}
+.words .flip .f{background:#fff}
+.words .flip .f b{font-size:21px;color:var(--blue)}
+.words .flip .b{background:var(--buff);font-size:16px}
+.sides{background:var(--buff);color:var(--ink)}
+.bars{display:grid;gap:12px;margin:18px 0 6px}
+.row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:12px;align-items:center}
+.row b{display:block}.row span{font-size:15px;color:#4a4a55}
+.track{background:rgba(0,0,0,.08);border-radius:999px;height:34px;overflow:hidden}
+.track i{display:flex;align-items:center;justify-content:flex-end;height:100%;border-radius:999px;color:#fff;font-style:normal;font-weight:800;padding-right:12px;font-size:15px}
+.note{font-size:14px;color:#4a4a55}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:14px}
+.col{border-radius:18px;padding:18px 20px;color:#fff}
+.col ul{margin:0;padding-left:1.2em}.col li{margin:5px 0}
+.brit{background:#b3202f}.amer{background:var(--blue)}
+@media(max-width:700px){.vs{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)}}
+.words{background:var(--blue)}
+.quiz,.ord{background:var(--buff);color:var(--ink);border-radius:20px;padding:clamp(16px,3vw,28px);margin-top:18px}
+.qtop{display:flex;justify-content:space-between;gap:10px;font-weight:800;color:var(--blue);flex-wrap:wrap}
+.qbar{height:10px;background:rgba(0,0,0,.08);border-radius:999px;margin:10px 0 16px;overflow:hidden}
+.qbar i{display:block;height:100%;background:var(--red);border-radius:999px;transition:width .3s}
+.qq{margin-bottom:14px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{background:#fff;color:var(--ink);text-align:left;padding:12px 16px;min-height:58px;font-weight:700;line-height:1.3}
+.opt.ok{background:var(--blue);color:#fff}.opt.bad{background:var(--red);color:#fff}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}}
+.fb{margin-top:14px}
+.fb .box{background:#fff;margin:0 0 10px}
+.qa{display:flex;gap:8px;flex-wrap:wrap}
+.qa button,.ord button.rs{background:var(--blue);color:#fff;font-weight:800}
+.qa .go{background:var(--red)}
+.big{font:clamp(44px,7vw,72px)/1 'Alfa Slab One',Georgia,serif;color:var(--red)}
+.slots{display:grid;gap:8px;margin:14px 0;padding:0;list-style:none;counter-reset:s}
+.slots li{counter-increment:s;background:#fff;border-radius:12px;padding:10px 14px;display:flex;gap:10px;font-weight:700}
+.slots li::before{content:counter(s);background:var(--blue);color:#fff;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;flex:none;font-size:15px}
+.slots li span{color:var(--red);margin-left:auto}
+.pool{display:flex;flex-wrap:wrap;gap:8px}
+.pool button{background:var(--blue);color:#fff;font-weight:700;padding:8px 16px}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.msg{font-weight:800;min-height:1.6em;color:var(--blue)}
+footer{color:var(--soft);font-size:15px}
+.cf{position:fixed;top:-16px;width:10px;height:14px;z-index:50;pointer-events:none;animation:fall 2.8s linear forwards}
+@keyframes fall{to{transform:translateY(108vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="band hd">
+  <div class="wrap">
+    <h1>Silas's Liberty Trail</h1>
+    <p class="lead">A 3D walk through the American Revolution: 13 stops, one for each colony. Visit every stop to light up all 13 stars on the flag, then beat the test challenge.</p>
+    <nav class="scroll links" aria-label="Sections"><a href="#walk">Walk the trail</a><a href="#chain">Cause and effect</a><a href="#people">Who's who</a><a href="#sides">Choosing sides</a><a href="#words">Words to know</a><a href="#test">Test challenge</a></nav>
+  </div>
+</header>
+
+<section class="band walk" id="walk">
+  <div class="wrap stage">
+    <div class="left">
+      <div class="view" id="view">
+        <canvas id="gl" aria-label="3D scene of the current stop on the trail"></canvas>
+        <div class="load" id="load">Building the trail…</div>
+        <div class="ov chip" id="chip">Stop 1 of 13</div>
+        <button class="ov auto" id="auto" aria-pressed="false">▶ Auto-walk</button>
+        <button class="ov arr" id="pv" aria-label="Previous stop">◀</button>
+        <button class="ov arr" id="nx" aria-label="Next stop">▶</button>
+        <div class="ov hint">👀 Drag to look around</div>
+        <div class="ov flagbox"><svg id="flag" viewBox="0 0 190 100" aria-hidden="true"></svg><span id="count">0 of 13 stars</span></div>
+        <div class="ov yay" id="yay" hidden>🎉 You lit all 13 stars! You walked the whole Revolution!</div>
+      </div>
+      <div class="dots scroll" id="dots" aria-label="All 13 stops"></div>
+    </div>
+    <article class="card" aria-live="polite">
+      <div id="cbody"></div>
+      <div class="cnav"><button id="prev">◀ Back</button><button id="say">🔊 Read to me</button><button id="next" class="go">Next stop ▶</button></div>
+    </article>
+  </div>
+</section>
+
+<section class="band chain" id="chain">
+  <div class="wrap">
+    <h2>The snowball chain</h2>
+    <p class="lead">Each event made the next one bigger, like a snowball rolling downhill. Tests love cause-and-effect questions: know this chain and you can explain almost anything.</p>
+    <div class="steps" id="steps"></div>
+  </div>
+</section>
+
+<section class="band" id="people">
+  <div class="wrap">
+    <h2>Who's who</h2>
+    <p class="lead">Tap a card to flip it. Try to say what each person did before you flip!</p>
+    <div class="grid" id="pgrid"></div>
+  </div>
+</section>
+
+<section class="band sides" id="sides">
+  <div class="wrap">
+    <h2>Choosing sides</h2>
+    <p>Not every colonist wanted independence. Neighbors, friends, and even families ended up on different sides. Think of a family arguing about moving out: some wanted to go, some wanted to stay, and some just wanted everyone to stop yelling.</p>
+    <div class="bars" id="bars"></div>
+    <p class="note">Rough share of colonists. Historians' estimates vary, so these are "about" numbers.</p>
+    <h3 style="margin-top:22px">How did the underdog win?</h3>
+    <div class="vs">
+      <div class="col brit"><h4>The British had…</h4><ul id="brit"></ul></div>
+      <div class="col amer"><h4>The Americans had…</h4><ul id="amer"></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="band words" id="words">
+  <div class="wrap">
+    <h2>Words to know</h2>
+    <p class="lead">Vocabulary shows up on almost every test. Say the meaning out loud, then flip to check.</p>
+    <div class="grid" id="wgrid"></div>
+  </div>
+</section>
+
+<section class="band" id="test">
+  <div class="wrap">
+    <h2>Test day challenge</h2>
+    <p class="lead">Answer like it's the real test. Every answer explains why, and a miss sends you back to the right stop.</p>
+    <div class="quiz" id="quiz"></div>
+    <div class="ord">
+      <h3>Put it in order</h3>
+      <p>Tap the events from first to last.</p>
+      <ol class="slots" id="slots"></ol>
+      <div class="pool" id="pool"></div>
+      <p class="msg" id="omsg" aria-live="polite"></p>
+      <button class="rs" id="oreset">↺ Shuffle and try again</button>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <p><b>For grown-ups:</b> these stops cover the topics most 4th-grade American Revolution units test. If Silas's teacher sent a study guide, match it against the stops, since tests follow what was taught. Stars and quiz scores are saved on this device only.</p>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const STOPS=[
+{e:'🗺️',y:'1600s to 1760s',d:'1700s',n:'13 Colonies',t:'The 13 Colonies',sg:['1600s–1760s','The 13 Colonies'],env:'day',
+what:'Before the United States existed, Great Britain ruled 13 colonies along the Atlantic coast. The colonists were British subjects. They followed laws made by Parliament in London and were ruled by King George III, who lived about 3,000 miles away across the ocean.',
+why:'At first, most colonists were proud to be British. That would change, one step at a time.',
+like:'Great Britain was like a parent, and the colonies were like kids at a summer camp far away. The parent still made the rules, even from across the ocean.',
+tip:'Know the 3 regions: New England, Middle, and Southern Colonies. And know that the king was George III.',
+words:['colony','Parliament','King George III']},
+{e:'⚔️',y:'1754 to 1763',d:'1754',n:'French & Indian War',t:'The French and Indian War',sg:['1754–1763','French & Indian War'],env:'day',
+what:'Britain and France fought over land in North America. Many American Indian nations sided with the French, and colonists fought alongside British soldiers. A young George Washington fought in this war! Britain won, but the war cost a huge amount of money.',
+why:'Britain was deep in debt and decided the colonists should help pay. Then the Proclamation of 1763 said colonists could not settle west of the Appalachian Mountains. Colonists were angry!',
+like:'It is like your big brother fixed up your treehouse, then handed you the bill, and said you can\'t play in the backyard anymore.',
+tip:'This war is the CAUSE of the new taxes. War debt → taxes.',
+words:['debt','Proclamation of 1763','Appalachian Mountains']},
+{e:'📜',y:'1765 to 1767',d:'1765',n:'Taxes!',t:'Taxes, taxes, taxes!',sg:['1765–1767','“No taxation without representation!”'],env:'day',
+what:'To raise money, Parliament passed the Stamp Act in 1765, a tax on printed paper like newspapers, legal papers, and playing cards. In 1767 the Townshend Acts taxed glass, paint, lead, paper, and tea. Groups like the Sons of Liberty, led by Samuel Adams, protested.',
+why:'Colonists had no representatives in Parliament, so they shouted, "No taxation without representation!" They boycotted, or refused to buy, British goods. It worked: Parliament repealed the Stamp Act in 1766 and most Townshend taxes in 1770, but kept the tax on tea.',
+like:'Imagine another school\'s student council voting that YOUR class has to pay for their pizza party. You never got a vote. No fair!',
+tip:'"No taxation without representation" means being taxed without a vote. This phrase is on almost every test!',
+words:['tax','representation','boycott','repeal']},
+{e:'❄️',y:'March 5, 1770',d:'1770',n:'Boston Massacre',t:'The Boston Massacre',sg:['March 5, 1770','The Boston Massacre'],env:'winter',
+what:'British soldiers were sent to keep order in Boston, and many colonists hated having them there. On a snowy night, an angry crowd threw snowballs, ice, and insults at a group of soldiers. The soldiers fired. Five colonists died, including Crispus Attucks, a sailor of African and Native American heritage.',
+why:'Paul Revere made a famous picture of the event that made the soldiers look like villains. Copies spread through the colonies and made people even angrier. Fun fact: John Adams, a Patriot, defended the soldiers in court because he believed everyone deserved a fair trial.',
+like:'Revere\'s picture was like a viral post: it showed only one side of the story, and everybody shared it.',
+tip:'Know the word "propaganda": information that shows only one side to change people\'s minds.',
+words:['massacre','propaganda','Redcoats']},
+{e:'🫖',y:'December 16, 1773',d:'1773',n:'Tea Party',t:'The Boston Tea Party',sg:['December 16, 1773','The Boston Tea Party'],env:'dusk',
+what:'The Tea Act of 1773 kept a tax on British tea. One night, members of the Sons of Liberty, some disguised as Mohawk Indians, boarded three ships in Boston Harbor and dumped 342 chests of tea into the water.',
+why:'It was a bold protest against "taxation without representation." King George III and Parliament were furious and decided to punish Boston.',
+like:'It was like a giant protest sign made of tea: dramatic, messy, and impossible to ignore.',
+tip:'Boston Tea Party = a protest against the tea tax, by the Sons of Liberty.',
+words:['protest','Tea Act','Sons of Liberty']},
+{e:'⛓️',y:'1774',d:'1774',n:'Intolerable Acts',t:'The Intolerable Acts and the First Continental Congress',sg:['1774','Intolerable Acts & First Congress'],env:'day',
+what:'To punish Boston, Parliament passed laws the colonists called the Intolerable Acts. They closed Boston Harbor until the tea was paid for, took away much of Massachusetts\' self-government, and made it easier to house British soldiers in colonists\' buildings. In September 1774, leaders from 12 of the 13 colonies met in Philadelphia at the First Continental Congress.',
+why:'For the first time, the colonies worked together as a team. They agreed to boycott British goods and to meet again if Britain did not back down.',
+like:'Intolerable means "we can\'t stand it!" The colonies were like separate teams that finally joined one league to stand up to a bully.',
+tip:'Intolerable Acts = punishment for the Tea Party. First Continental Congress = the colonies uniting.',
+words:['Intolerable Acts','Congress','delegate']},
+{e:'🏮',y:'April 18, 1775',d:'1775',n:'Paul Revere',t:'Paul Revere\'s midnight ride',sg:['April 18, 1775','Paul Revere\'s Ride'],env:'night',lx:3,
+what:'British troops planned to march from Boston to Concord to seize the colonists\' weapons and gunpowder. Patriots hung two lanterns in the steeple of the Old North Church: "One if by land, two if by sea." Two meant the British were crossing the river by boat. Paul Revere and William Dawes rode through the night to warn that the British were coming.',
+why:'Thanks to the warning, the Minutemen were ready. Fun fact: Revere was captured before he reached Concord, and a rider named Samuel Prescott finished the job!',
+like:'The riders were like a 1775 group text: alert, alert, the soldiers are coming!',
+tip:'"One if by land, two if by sea." Two lanterns = by sea (by water).',
+words:['Minutemen','militia','Old North Church']},
+{e:'💥',y:'April 19, 1775',d:'1775',n:'Lexington & Concord',t:'Lexington and Concord: the war begins',sg:['April 19, 1775','Lexington & Concord'],env:'dawn',
+what:'At dawn in Lexington, about 70 Minutemen faced hundreds of British soldiers. A shot rang out (no one knows who fired first) and the war began. At Concord\'s North Bridge, the colonists pushed the British back and chased them all the way to Boston. A poet later called it "the shot heard round the world."',
+why:'These were the first battles of the American Revolution. Soon after, the Second Continental Congress chose George Washington to lead the new Continental Army. At Bunker Hill in June 1775 the British won, but lost so many soldiers that Americans knew they could fight.',
+like:'Like the first domino falling: once it tipped, the whole line started to go.',
+tip:'First battles = Lexington and Concord (1775). Leader of the Continental Army = George Washington.',
+words:['Minutemen','Continental Army','Second Continental Congress']},
+{e:'🎆',y:'July 4, 1776',d:'1776',n:'Declaration',t:'The Declaration of Independence',sg:['July 4, 1776','Declaration of Independence'],env:'summer',lx:3.5,
+what:'Thomas Paine\'s pamphlet Common Sense convinced many colonists it was time to break away from Britain. Congress asked Thomas Jefferson to write the Declaration of Independence, with help from John Adams and Benjamin Franklin. Congress approved it on July 4, 1776, in Philadelphia. John Hancock signed his name extra big!',
+why:'It announced that the 13 colonies were now free and independent states. It says all people have the right to "life, liberty, and the pursuit of happiness." Back then those rights were not given to everyone (enslaved people and women were left out), and Americans have worked ever since to make those words true for all.',
+like:'It was like a break-up letter to King George: here is why we are leaving, and here is what we believe.',
+tip:'Jefferson WROTE it. July 4, 1776 is America\'s birthday.',
+words:['independence','rights','Common Sense']},
+{e:'🚣',y:'December 25 to 26, 1776',d:'1776',n:'Crossing the Delaware',t:'Crossing the Delaware',sg:['Christmas night, 1776','Crossing the Delaware'],env:'storm',
+what:'The army had lost battle after battle, and soldiers were cold and discouraged. On Christmas night, George Washington secretly led about 2,400 soldiers across the icy Delaware River in a storm. The next morning they surprised the Hessians, German soldiers hired by Britain, at Trenton, New Jersey, and won!',
+why:'The surprise victory gave Americans hope and convinced many soldiers to keep fighting.',
+like:'Like a comeback when your team is way behind at halftime: nobody expected it, and it fired everyone up.',
+tip:'Trenton = a surprise attack on the Hessians after crossing the Delaware.',
+words:['Hessians','surprise attack','Trenton']},
+{e:'🤝',y:'October 1777',d:'1777',n:'Saratoga',t:'Saratoga: the turning point',sg:['October 1777','Saratoga: the turning point'],env:'day',
+what:'In New York, American soldiers surrounded a British army led by General John Burgoyne. On October 17, 1777, Burgoyne surrendered his whole army.',
+why:'This was the TURNING POINT of the war. The big win convinced France that the Americans could win, so France became America\'s ally and sent soldiers, money, ships, and supplies. Spain helped later too.',
+like:'It was like proving you are good enough for the all-star team, and then the best player (France) asked to join your side.',
+tip:'Saratoga = the turning point, because France joined as an ally.',
+words:['turning point','ally','alliance']},
+{e:'🏕️',y:'Winter 1777 to 1778',d:'1777',n:'Valley Forge',t:'Valley Forge',sg:['Winter 1777–1778','Valley Forge'],env:'winter',
+what:'Washington\'s army camped for the winter at Valley Forge, Pennsylvania. It was freezing, food and blankets were scarce, and many soldiers had no shoes. Around 2,000 soldiers died, mostly from disease.',
+why:'Baron von Steuben, a soldier from Prussia (part of Germany today), drilled the soldiers every day. They marched out in the spring as a tougher, better-trained army.',
+like:'Like the hardest practice season ever: miserable at the time, but the team came out ready to win.',
+tip:'Valley Forge = a terrible winter + training by von Steuben. It shows perseverance (never giving up).',
+words:['perseverance','drill','von Steuben']},
+{e:'🏁',y:'1781 and 1783',d:'1781',n:'Yorktown & Treaty',t:'Victory at Yorktown and the Treaty of Paris',sg:['1781 & 1783','Yorktown & Treaty of Paris'],env:'golden',
+what:'In Yorktown, Virginia, American and French soldiers trapped British General Cornwallis on land, while French warships blocked his escape by sea. On October 19, 1781, Cornwallis surrendered. In 1783, the Treaty of Paris officially ended the war.',
+why:'Britain recognized the United States as a free and independent country, with land stretching west to the Mississippi River. The 13 colonies were now the 13 states of a brand-new nation!',
+like:'Checkmate! Surrounded by land and by sea, Cornwallis had no moves left.',
+tip:'Yorktown (1781) = the last major battle. Treaty of Paris (1783) = the war is officially over.',
+words:['surrender','treaty','Treaty of Paris']}
+];
+const N=STOPS.length;
+
+const CHAIN=[['💰','War debt','The French and Indian War leaves Britain broke'],['📜','New taxes','Stamp Act, Townshend Acts, Tea Act'],['✊','Protests','Boycotts, the Boston Massacre, the Tea Party'],['⛓️','Punishment','Intolerable Acts close Boston Harbor'],['💥','War','Lexington and Concord, 1775'],['🎆','Independence','Declaration 1776, Yorktown 1781, Treaty 1783']];
+
+const PEOPLE=[
+['🎖️','George Washington','Commander of the Continental Army','Led the army through Trenton, Valley Forge, and Yorktown. Later became the 1st President.'],
+['✍️','Thomas Jefferson','Wrote the Declaration of Independence','Jefferson = the writer. Later became the 3rd President.'],
+['🪁','Benjamin Franklin','Inventor, writer, and diplomat','Helped edit the Declaration and convinced France to help America.'],
+['⚖️','John Adams','Patriot leader in Congress','Pushed hard for independence and defended the soldiers after the Boston Massacre. Later the 2nd President.'],
+['💌','Abigail Adams','Patriot letter writer','Wrote to her husband John asking him to "remember the ladies" when making new laws.'],
+['📣','Samuel Adams','Leader of the Sons of Liberty','Organized protests against British taxes in Boston. John Adams\'s cousin.'],
+['🐎','Paul Revere','Silversmith and messenger','Rode at midnight to warn that the British were coming. Also made the famous Boston Massacre picture.'],
+['🗣️','Patrick Henry','Patriot speaker from Virginia','Famous for saying, "Give me liberty, or give me death!" (1775).'],
+['📖','Thomas Paine','Wrote Common Sense','His pamphlet convinced thousands of colonists to want independence.'],
+['✒️','John Hancock','President of the Continental Congress','Signed the Declaration with the biggest signature. "Put your John Hancock here" means "sign here."'],
+['👑','King George III','King of Great Britain','The ruler the Patriots broke away from. The Declaration lists complaints about him.'],
+['🇫🇷','Marquis de Lafayette','French volunteer general','Joined at age 19, became Washington\'s close friend, and helped win at Yorktown.'],
+['🕊️','Crispus Attucks','Killed in the Boston Massacre','Remembered as one of the first people to die for American freedom.'],
+['🕵️','James Armistead Lafayette','Enslaved man who spied for America','Pretended to spy for the British at Yorktown while really spying for the Americans.'],
+['💧','Molly Pitcher','Nickname for women who helped soldiers','Legend says Mary Hays carried water to soldiers and took over her husband\'s cannon in battle.'],
+['🥁','Baron von Steuben','Drill master at Valley Forge','A Prussian officer who trained the Continental Army to fight like professionals.'],
+['🐍','Benedict Arnold','American general turned traitor','A hero at Saratoga who later switched to the British side. His name now means "traitor."'],
+['🏳️','Lord Cornwallis','British general','Surrendered to Washington at Yorktown in 1781.']
+];
+
+const WORDS=[
+['Colony','A land ruled by a faraway country.'],['Parliament','Britain\'s law-making group, a lot like our Congress.'],['Tax','Money people must pay to the government.'],['Representation','Having someone speak and vote for you in government.'],['Boycott','Refusing to buy something as a protest.'],['Repeal','To cancel a law.'],['Patriot','A colonist who wanted independence from Britain.'],['Loyalist','A colonist who stayed loyal to the king. Also called a Tory.'],['Redcoat','Nickname for a British soldier, because of the red uniform.'],['Minutemen','Colonial militia ready to fight at a minute\'s notice.'],['Militia','Ordinary citizens trained to fight when needed.'],['Continental Army','The American army, led by George Washington.'],['Independence','Freedom from being controlled by another country.'],['Hessians','German soldiers hired to fight for Britain.'],['Ally','A friend who helps you in a fight. France was America\'s ally!'],['Treaty','A written agreement, like the one that ended the war.'],['Propaganda','Information that shows only one side, to change minds.'],['Tyranny','Cruel, unfair rule by someone with too much power.']
+];
+
+const SIDES=[['Patriots','wanted independence',40,'#1b3d7a'],['Loyalists (Tories)','stayed loyal to the king',20,'#b3202f'],['Neutral','tried to stay out of it',40,'#7a808c']];
+const BRIT=['The strongest navy in the world','A large, well-trained army','Lots of money and supplies','Hired Hessian soldiers','Help from Loyalists and some American Indian nations'];
+const AMER=['They were fighting at home and knew the land','A strong, patient leader: George Washington','They were fighting for their own freedom','Help from France, and later Spain','Britain had to ship everything across a 3,000-mile ocean'];
+
+const QUIZ=[
+['Why did Britain start taxing the colonists in the 1760s?','To pay off debt from the French and Indian War',['To pay for the Declaration of Independence','Because the colonists asked for taxes','To build new roads in Britain'],1,'The war left Britain deep in debt, so Parliament taxed the colonies to help pay.'],
+['What did "No taxation without representation" mean?','Colonists should not be taxed without a vote in Parliament',['Colonists wanted more taxes','Only kings should pay taxes','Taxes should be paid in tea'],2,'Colonists had no representatives in Parliament, so they felt the taxes were unfair.'],
+['The Stamp Act of 1765 put a tax on…','Printed paper, like newspapers and playing cards',['Only tea','Horses and wagons','Guns and gunpowder'],2,'Printed papers needed a stamp to show the tax was paid.'],
+['What is a boycott?','Refusing to buy certain goods as a protest',['A British warship','A type of tax','A colonial soldier'],2,'Colonists boycotted British goods, which hurt British merchants and helped get the Stamp Act repealed.'],
+['What happened at the Boston Massacre in 1770?','British soldiers fired into a crowd and 5 colonists died',['Colonists dumped tea into the harbor','The first battle of the war began','Washington crossed a river'],3,'An angry crowd threw snowballs at soldiers, who fired. Crispus Attucks was among those killed.'],
+['Who dumped 342 chests of tea into Boston Harbor?','The Sons of Liberty',['The Redcoats','The French navy','The Loyalists'],4,'Some were disguised as Mohawk Indians. It was a protest against the tea tax.'],
+['Britain punished Boston for the Tea Party with laws called…','The Intolerable Acts',['The Stamp Act','The Treaty of Paris','The Declaration of Independence'],5,'They closed Boston Harbor. Colonists said the laws were "intolerable," meaning unbearable.'],
+['"One if by land, two if by sea." What did TWO lanterns mean?','The British were coming by water (by boat)',['The British were coming by land','The war was over','Two ships of tea had arrived'],6,'Two lanterns in the Old North Church meant the British were crossing the river by boat.'],
+['Where were the first battles of the American Revolution?','Lexington and Concord',['Yorktown','Saratoga','Trenton'],7,'On April 19, 1775: "the shot heard round the world."'],
+['Who was chosen to lead the Continental Army?','George Washington',['Thomas Jefferson','Benjamin Franklin','King George III'],7,'The Second Continental Congress picked Washington in 1775.'],
+['Who wrote the Declaration of Independence?','Thomas Jefferson',['George Washington','Paul Revere','John Hancock'],8,'Jefferson wrote it. Hancock signed it with the biggest signature.'],
+['When was the Declaration of Independence approved?','July 4, 1776',['December 16, 1773','April 19, 1775','October 19, 1781'],8,'July 4, 1776 is America\'s birthday.'],
+['What did Thomas Paine\'s pamphlet Common Sense do?','Convinced many colonists to want independence',['Put a tax on newspapers','Ended the war','Closed Boston Harbor'],8,'Common Sense came out in January 1776 and was read by thousands.'],
+['Why was the surprise attack at Trenton important?','It gave Americans hope when they were losing',['It ended the war','It was the first battle','It was fought in Boston'],9,'After crossing the icy Delaware on Christmas night, Washington surprised the Hessians.'],
+['Which battle was the TURNING POINT of the war?','Saratoga',['Lexington','Bunker Hill','Trenton'],10,'A whole British army surrendered at Saratoga in 1777.'],
+['What did the American win at Saratoga lead to?','France became America\'s ally',['Britain won the war','The Boston Tea Party','The Stamp Act'],10,'France sent soldiers, money, and a navy.'],
+['What happened at Valley Forge?','The army survived a terrible winter and was trained by von Steuben',['The British surrendered','The Declaration was signed','Tea was dumped in the harbor'],11,'It was a story of perseverance. The army came out stronger.'],
+['Where did British General Cornwallis surrender in 1781?','Yorktown, Virginia',['Boston, Massachusetts','Philadelphia, Pennsylvania','Concord, Massachusetts'],12,'American and French troops trapped him by land and by sea.'],
+['What did the Treaty of Paris (1783) do?','Officially ended the war and recognized the U.S. as free',['Started the war','Created new taxes on tea','Made King George III president'],12,'Britain recognized the United States, with land west to the Mississippi River.'],
+['A colonist who stayed loyal to King George III was called a…','Loyalist',['Patriot','Minuteman','Hessian'],-1,'Loyalists were also called Tories. Patriots wanted independence.']
+];
+
+const ORDER=[['French and Indian War ends','1763'],['Stamp Act','1765'],['Boston Massacre','1770'],['Boston Tea Party','1773'],['Lexington and Concord','1775'],['Declaration of Independence','1776'],['Battle of Saratoga','1777'],['Victory at Yorktown','1781']];
+
+const $=s=>document.querySelector(s);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const KEY='liberty-trail-v1';
+let st={stop:0,visited:[],best:0};
+let W=null,auto=false,autoT=0,tok=0;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const starD=(cx,cy,r)=>{let d='';for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,q=k%2?r*.42:r;d+=(k?'L':'M')+(cx+Math.cos(a)*q).toFixed(2)+' '+(cy+Math.sin(a)*q).toFixed(2)}return d+'Z'};
+
+function renderFlag(){
+  const h=100/13;let s='';
+  for(let i=0;i<13;i++)s+=`<rect y="${(i*h).toFixed(2)}" width="190" height="${(h+.4).toFixed(2)}" fill="${i%2?'#fff':'#c8102e'}"/>`;
+  s+=`<rect width="76" height="${(h*7).toFixed(2)}" fill="#1b3d7a"/>`;
+  for(let k=0;k<13;k++){const a=k/13*Math.PI*2-Math.PI/2;s+=`<path class="fs${st.visited.includes(k)?' on':''}" d="${starD(38+Math.cos(a)*18,h*3.5+Math.sin(a)*18,4.6)}"/>`}
+  $('#flag').innerHTML=s;$('#count').textContent=`${st.visited.length} of 13 stars`;
+}
+function renderDots(){
+  const d=$('#dots');
+  d.innerHTML=STOPS.map((s,i)=>`<button class="dot${i===st.stop?' cur':''}${st.visited.includes(i)?' seen':''}" data-i="${i}" aria-label="Stop ${i+1}: ${s.t}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${starD(12,12.8,11)}"/></svg><span>${s.n}<small>${s.d}</small></span></button>`).join('');
+  const c=d.querySelector('.cur');if(c)d.scrollTo({left:c.offsetLeft-d.clientWidth/2+c.offsetWidth/2,behavior:reduce?'auto':'smooth'});
+}
+function renderCard(){
+  const s=STOPS[st.stop];
+  $('#cbody').innerHTML=`<div class="ch"><span class="em" aria-hidden="true">${s.e}</span><div><div class="yr">${s.y}</div><h3>${s.t}</h3></div></div><p>${s.what}</p><div class="box why"><b>Why it matters</b>${s.why}</div><div class="box like"><b>🧠 Think of it like…</b>${s.like}</div><div class="box tip"><b>⭐ Test tip</b>${s.tip}</div><div class="kw">${s.words.map(w=>`<span>${w}</span>`).join('')}</div>`;
+  $('#cbody').scrollTop=0;
+  $('#chip').textContent=`Stop ${st.stop+1} of ${N} · ${s.d}`;
+  $('#prev').disabled=$('#pv').disabled=st.stop===0;
+  $('#next').textContent=st.stop===N-1?'Start over ↺':'Next stop ▶';
+  $('#nx').textContent=st.stop===N-1?'↺':'▶';
+}
+
+const canSpeak='speechSynthesis' in window;
+if(!canSpeak)$('#say').hidden=true;
+const plain=s=>`${s.t}. ${s.y}. ${s.what} Why it matters: ${s.why} Think of it like this: ${s.like} Test tip: ${s.tip}`;
+function setSay(on){$('#say').textContent=on?'⏹ Stop reading':'🔊 Read to me'}
+function speak(i,done){
+  const my=++tok;const fin=()=>{setSay(false);if(my===tok&&done)done()};
+  if(!canSpeak){if(done)setTimeout(fin,9000);return}
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(plain(STOPS[i]));u.rate=.95;u.lang='en-US';
+    let started=false,ended=false;const end=()=>{if(ended)return;ended=true;fin()};
+    u.onstart=()=>{started=true;setSay(true)};u.onend=end;u.onerror=end;
+    speechSynthesis.speak(u);
+    setTimeout(()=>{if(!started&&!ended){ended=true;try{speechSynthesis.cancel()}catch(e){}if(done)setTimeout(()=>{if(my===tok)done()},8000)}},2000);
+  }catch(e){if(done)setTimeout(fin,9000)}
+}
+function stopTalk(){tok++;try{if(canSpeak)speechSynthesis.cancel()}catch(e){}setSay(false)}
+
+function setAuto(on){
+  auto=on;clearTimeout(autoT);
+  $('#auto').textContent=on?'⏸ Pause walk':'▶ Auto-walk';$('#auto').setAttribute('aria-pressed',on);
+  if(!on){stopTalk();return}
+  if(st.stop===N-1)go(0,true);else runAuto(st.stop);
+}
+function runAuto(i){
+  speak(i,()=>{if(!auto)return;if(i>=N-1){setAuto(false);return}autoT=setTimeout(()=>{if(auto)go(i+1,true)},1200)});
+}
+
+function go(i,fromAuto){
+  i=(i+N)%N;
+  if(!fromAuto&&auto)setAuto(false);
+  clearTimeout(autoT);stopTalk();
+  st.stop=i;renderCard();renderDots();save();
+  if(W)W.goTo(i);else visit(i);
+}
+function visit(i){
+  if(!st.visited.includes(i)){
+    st.visited.push(i);save();renderFlag();renderDots();
+    if(W)W.light(i);
+    if(st.visited.length===N)celebrate();
+  }
+  if(auto&&i===st.stop)runAuto(i);
+}
+function celebrate(){
+  const y=$('#yay');y.hidden=false;setTimeout(()=>y.hidden=true,6000);
+  if(W)W.party();confetti();
+}
+function confetti(){
+  if(reduce)return;
+  const C=['#d7263d','#ffffff','#1b3d7a','#5aa9ff'];
+  for(let k=0;k<70;k++){const s=document.createElement('i');s.className='cf';s.style.left=Math.random()*100+'vw';s.style.background=C[k%4];s.style.animationDelay=Math.random()*.8+'s';s.style.animationDuration=2.2+Math.random()*1.6+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),4800)}
+}
+function toWalk(i){go(i);$('#walk').scrollIntoView({behavior:reduce?'auto':'smooth'})}
+
+/* lower sections */
+$('#steps').innerHTML=CHAIN.map(([e,b,s],k)=>`${k?'<span class="ar" aria-hidden="true">➜</span>':''}<div class="step"><div class="ball" style="--s:${48+k*10}px">${e}</div><b>${b}</b><span>${s}</span></div>`).join('');
+$('#pgrid').innerHTML=PEOPLE.map(([e,n,r,h])=>`<button class="flip" aria-label="${n}, tap to flip"><span class="in"><span class="f"><span class="e">${e}</span><b>${n}</b><small>Tap to flip</small></span><span class="b"><strong>${r}</strong>${h}</span></span></button>`).join('');
+$('#wgrid').innerHTML=WORDS.map(([w,d])=>`<button class="flip" aria-label="${w}, tap to flip"><span class="in"><span class="f"><b>${w}</b><small>What does it mean?</small></span><span class="b">${d}</span></span></button>`).join('');
+$('#bars').innerHTML=SIDES.map(([n,s,p,c])=>`<div class="row"><div><b>${n}</b><span>${s}</span></div><div class="track"><i style="width:${p}%;background:${c}">about ${p}%</i></div></div>`).join('');
+$('#brit').innerHTML=BRIT.map(x=>`<li>${x}</li>`).join('');
+$('#amer').innerHTML=AMER.map(x=>`<li>${x}</li>`).join('');
+document.addEventListener('click',e=>{const f=e.target.closest('.flip');if(f)f.classList.toggle('on')});
+
+/* quiz */
+let qz;
+function qStart(){qz={list:shuffle(QUIZ.map((q,k)=>k)),i:0,score:0,miss:[],ans:false,opts:[]};qRender()}
+function qRender(){
+  const box=$('#quiz');
+  if(qz.i>=qz.list.length)return qEnd();
+  const q=QUIZ[qz.list[qz.i]];qz.opts=shuffle([q[1],...q[2]]);qz.ans=false;
+  box.innerHTML=`<div class="qtop"><span>Question ${qz.i+1} of ${qz.list.length}</span><span>Score: ${qz.score}${st.best?` · Best: ${st.best}/${QUIZ.length}`:''}</span></div><div class="qbar"><i style="width:${qz.i/qz.list.length*100}%"></i></div><h3 class="qq">${q[0]}</h3><div class="opts">${qz.opts.map((o,k)=>`<button class="opt" data-k="${k}">${o}</button>`).join('')}</div><div class="fb" id="fb" aria-live="polite"></div>`;
+}
+function qEnd(){
+  const n=QUIZ.length,s=qz.score,pct=s/n;
+  if(s>st.best){st.best=s;save()}
+  const stars=pct>=.9?'⭐⭐⭐':pct>=.7?'⭐⭐':'⭐';
+  const msg=pct>=.9?'Test-ready! You know your Revolution.':pct>=.7?'So close! Review the stops below and try again.':'Good start! Walk the trail again, then retry.';
+  $('#quiz').innerHTML=`<div class="big">${s} / ${n}</div><p style="font-size:30px;margin:6px 0">${stars}</p><p><b>${msg}</b></p>${qz.miss.length?`<p>Review these:</p><div class="qa">${[...new Set(qz.miss)].map(i=>i<0?`<button data-side="1">Choosing sides</button>`:`<button data-go="${i}">Stop ${i+1}: ${STOPS[i].n}</button>`).join('')}</div>`:''}<div class="qa" style="margin-top:14px"><button class="go" id="qagain">↺ Try again</button></div>`;
+  if(pct>=.9)confetti();
+}
+$('#quiz').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='qagain')return qStart();
+  if(b.id==='qnext'){qz.i++;return qRender()}
+  if(b.dataset.go)return toWalk(+b.dataset.go);
+  if(b.dataset.side)return $('#sides').scrollIntoView({behavior:reduce?'auto':'smooth'});
+  if(b.classList.contains('opt')&&!qz.ans){
+    qz.ans=true;const q=QUIZ[qz.list[qz.i]],pick=qz.opts[+b.dataset.k],right=pick===q[1];
+    if(right)qz.score++;else qz.miss.push(q[3]);
+    document.querySelectorAll('.opt').forEach(o=>{const t=qz.opts[+o.dataset.k];if(t===q[1])o.classList.add('ok');else if(o===b)o.classList.add('bad');o.disabled=true});
+    const rev=right?'':(q[3]<0?`<button data-side="1">Review: choosing sides</button>`:`<button data-go="${q[3]}">Review stop ${q[3]+1}: ${STOPS[q[3]].n}</button>`);
+    $('#fb').innerHTML=`<div class="box"><b>${right?'✅ Yes!':'❌ Not quite. The answer is: '+q[1]}</b>${q[4]}</div><div class="qa">${rev}<button class="go" id="qnext">${qz.i+1<qz.list.length?'Next question ▶':'See my score 🏁'}</button></div>`;
+  }
+});
+
+/* order game */
+let og;
+function oStart(){og={pool:shuffle(ORDER.map((x,k)=>k)),done:[]};oRender();$('#omsg').textContent=''}
+function oRender(){
+  $('#slots').innerHTML=og.done.map(k=>`<li>${ORDER[k][0]}<span>${ORDER[k][1]}</span></li>`).join('');
+  $('#pool').innerHTML=og.pool.filter(k=>!og.done.includes(k)).map(k=>`<button data-k="${k}">${ORDER[k][0]}</button>`).join('');
+}
+$('#pool').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const k=+b.dataset.k;
+  if(k===og.done.length){og.done.push(k);oRender();$('#omsg').textContent=og.done.length===ORDER.length?'🎉 Perfect order! That\'s the whole Revolution.':'✅ Yes! What came next?';if(og.done.length===ORDER.length)confetti()}
+  else{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');$('#omsg').textContent='Not yet! Something else happened before that.'}
+});
+$('#oreset').addEventListener('click',oStart);
+
+/* walk controls */
+$('#next').addEventListener('click',()=>go(st.stop+1));
+$('#prev').addEventListener('click',()=>go(st.stop-1));
+$('#nx').addEventListener('click',()=>go(st.stop+1));
+$('#pv').addEventListener('click',()=>go(st.stop-1));
+$('#auto').addEventListener('click',()=>setAuto(!auto));
+$('#say').addEventListener('click',()=>{if(canSpeak&&speechSynthesis.speaking)stopTalk();else speak(st.stop)});
+$('#dots').addEventListener('click',e=>{const b=e.target.closest('.dot');if(b)go(+b.dataset.i)});
+addEventListener('keydown',e=>{
+  if(e.target.closest&&e.target.closest('.opts,.pool,.dots,input,textarea'))return;
+  const r=$('#view').getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
+  if(e.key==='ArrowRight'){e.preventDefault();go(st.stop+1)}
+  if(e.key==='ArrowLeft'&&st.stop>0){e.preventDefault();go(st.stop-1)}
+});
+
+/* ---------- 3D world ---------- */
+function initWorld(){
+  const T=window.THREE;if(!T)throw new Error('no three');
+  const V=T.Vector3,view=$('#view'),cv=$('#gl');
+  const R=new T.WebGLRenderer({canvas:cv,antialias:true});
+  R.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));
+  R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.setClearColor(0x10284f);
+  const scene=new T.Scene(),cam=new T.PerspectiveCamera(52,1,.1,420);
+  scene.fog=new T.Fog(0xf6dcae,40,130);
+  const hemi=new T.HemisphereLight(0xffffff,0x4a5a30,.65);scene.add(hemi);
+  const sun=new T.DirectionalLight(0xfff1d6,1.1);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+  Object.assign(sun.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:1,far:120});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0006;
+  scene.add(sun,sun.target);
+
+  const MC={};
+  const mat=(c,o)=>{const k=c+(o?JSON.stringify(o):'');return MC[k]||(MC[k]=new T.MeshStandardMaterial(Object.assign({color:c,roughness:.85,flatShading:true},o||{})))};
+  const GOLD=new T.MeshStandardMaterial({color:0xf2c14e,metalness:.6,roughness:.35});
+  const BRONZE=new T.MeshStandardMaterial({color:0x6b5434,metalness:.5,roughness:.45,flatShading:true});
+  const WIN=new T.MeshStandardMaterial({color:0x2a3346,emissive:0xffc766,emissiveIntensity:.1,roughness:.4});
+  const LANT=new T.MeshStandardMaterial({color:0xffb347,emissive:0xff9a1f,emissiveIntensity:1.6});
+  const FLAME=new T.MeshStandardMaterial({color:0xff7a1a,emissive:0xff5a00,emissiveIntensity:1.2,flatShading:true});
+  const FLAME2=new T.MeshStandardMaterial({color:0xffd447,emissive:0xffc400,emissiveIntensity:1.4,flatShading:true});
+  const WAT=new T.MeshStandardMaterial({color:0x2d6aa3,roughness:.25,metalness:.15});
+  const WAT2=new T.MeshStandardMaterial({color:0x22476e,roughness:.3,metalness:.15});
+  const PUFF=new T.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.55,roughness:1});
+  const RED=0xc81d25,WHITE=0xf2f2f2,BLUE=0x1f3f7a,BUFF=0xe8d3a2,SNOWG=0xe6edf2,SKIN=[0xf1c9a5,0xd9a47a,0x8d5a3b,0xc68f63];
+  const AN=[],FLAGS=[],STARS=[],STG=[],pop=new Array(N).fill(0);
+
+  function mk(g,geo,m,x,y,z,o){const me=new T.Mesh(geo,typeof m==='number'?mat(m):m);me.position.set(x,y,z);if(o){if(o.rx)me.rotation.x=o.rx;if(o.ry)me.rotation.y=o.ry;if(o.rz)me.rotation.z=o.rz;if(o.sc)me.scale.set(o.sc[0],o.sc[1],o.sc[2])}me.castShadow=!(o&&o.ns);me.receiveShadow=true;g.add(me);return me}
+  const box=(g,w,h,d,m,x,y,z,o)=>mk(g,new T.BoxGeometry(w,h,d),m,x,y+h/2,z,o);
+  const cyl=(g,a,b,h,m,x,y,z,o,s)=>mk(g,new T.CylinderGeometry(a,b,h,s||10),m,x,y+h/2,z,o);
+  const cone=(g,r,h,m,x,y,z,o,s)=>mk(g,new T.ConeGeometry(r,h,s||8),m,x,y+h/2,z,o);
+  const ball=(g,r,m,x,y,z,o)=>mk(g,new T.SphereGeometry(r,12,9),m,x,y,z,o);
+  const water=(g,w,d,x,z,m)=>mk(g,new T.BoxGeometry(w,.2,d),m||WAT,x,.02,z,{ns:1});
+  function roof(g,w,d,h,m,x,y,z,ry){const s=new T.Shape();s.moveTo(-w/2-.15,0);s.lineTo(w/2+.15,0);s.lineTo(0,h);s.closePath();const geo=new T.ExtrudeGeometry(s,{depth:d+.3,bevelEnabled:false});geo.translate(0,0,-(d+.3)/2);return mk(g,geo,m,x,y,z,{ry:ry||0})}
+  function house(g,x,z,w,d,h,wall,rf,ry,y){const hg=new T.Group();hg.position.set(x,y||0,z);hg.rotation.y=ry||0;g.add(hg);
+    box(hg,w,h,d,wall,0,0,0);roof(hg,w,d,h*.5,rf,0,h,0);
+    const n=Math.max(1,Math.floor(w/1.25));for(let k=0;k<n;k++)box(hg,Math.min(.42,w/n*.45),Math.min(.5,h*.25),.06,WIN,-w/2+(k+.5)*w/n,h*.55,d/2+.01,{ns:1});
+    if(h>1.4)box(hg,.5,Math.min(.95,h*.35),.06,0x4a2e1a,0,0,d/2+.02,{ns:1});
+    return hg}
+  function person(g,x,z,coat,o){o=o||{};const p=new T.Group();p.position.set(x,o.y||0,z);p.rotation.y=o.ry||0;p.scale.setScalar(o.s||1);g.add(p);
+    const sit=o.sit,by=sit?.1:.9,hy=sit?1.45:2.25,sk=o.sk!=null?o.sk:SKIN[o.skin||0];
+    if(!sit)cyl(p,.17,.2,.95,o.legs||0xd9cdb0,0,0,0,null,8);
+    cyl(p,.3,.36,1.05,coat,0,by,0,null,8);
+    ball(p,.27,sk,0,hy,0);
+    if(o.hat!==0)cone(p,.46,.24,o.hatC||0x1d1d1d,0,hy+.14,0,{ry:.5},3);
+    const ay=by+.25;
+    box(p,.16,.72,.16,coat,-.39,o.up?by+1.05:ay,0,{rz:o.up?-.35:.12});
+    if(o.gun)box(p,.07,.07,1.6,0x4b2e1a,.3,o.aim?1.75:1.05,o.aim?.6:.05,{rx:o.aim?0:-1.25});
+    if(o.gun&&o.aim)box(p,.16,.16,.7,coat,.3,1.62,.3);
+    else box(p,.16,.72,.16,coat,.39,o.up&&!o.gun?by+1.05:ay,0,{rz:o.up&&!o.gun?.35:-.12});
+    if(o.feather)cone(p,.06,.55,0xd94c2a,0,hy+.15,-.2,{rx:-.35},4);
+    return p}
+  function horse(g,c){const h=new T.Group();g.add(h);
+    box(h,2,.85,.75,c,0,1.15,0);for(const[lx,lz]of[[-.75,-.25],[-.75,.25],[.75,-.25],[.75,.25]])cyl(h,.11,.09,1.15,c,lx,0,lz,null,6);
+    box(h,.4,1,.4,c,1.05,1.55,0,{rz:-.5});box(h,.75,.35,.38,c,1.45,2.15,0,{rz:-.2});box(h,.12,.6,.12,0x2a1a10,-1.05,1.3,0,{rz:.6});return h}
+  function cannon(g,x,z,ry,y){const c=new T.Group();c.position.set(x,y||0,z);c.rotation.y=ry||0;g.add(c);
+    box(c,.9,.45,1.6,0x6b4a2a,0,.3,0);mk(c,new T.CylinderGeometry(.22,.3,2.2,10),0x2a2a2a,0,1.0,.3,{rx:Math.PI/2-.25});
+    for(const sx of[-.55,.55])mk(c,new T.CylinderGeometry(.5,.5,.14,12),0x4a3020,sx,.5,-.1,{rz:Math.PI/2});return c}
+  function ship(g,x,z,s,fd,ry){const sh=new T.Group();sh.position.set(x,0,z);sh.scale.setScalar(s);sh.rotation.y=ry||0;g.add(sh);
+    box(sh,6,1.3,2.2,0x5b3a1e,0,-.3,0);box(sh,1.55,1.3,1.55,0x5b3a1e,3,-.3,0,{ry:Math.PI/4});box(sh,6.2,.15,2.3,0x8a6a44,0,1,0);
+    cyl(sh,.11,.14,6,0x6b4a2a,-1.2,.9,0);cyl(sh,.11,.14,5,0x6b4a2a,1.5,.9,0);
+    box(sh,.08,2.4,2.6,0xf3eee0,-1.2,2.6,0);box(sh,.08,2,2.2,0xf3eee0,1.5,2.4,0);
+    if(fd)flag(sh,-1.2,6.5,0,fd,1.2,.75,0);
+    AN.push(t=>{sh.rotation.z=Math.sin(t*1.1+x)*.025;sh.position.y=Math.sin(t*1.3+z)*.05});return sh}
+  function crown(g,x,y,z){const c=new T.Group();c.position.set(x,y,z);g.add(c);
+    cyl(c,.8,.7,.6,GOLD,0,-.3,0,null,14);ball(c,.5,0x8a1c2a,0,.25,0);
+    for(let k=0;k<5;k++){const a=k/5*Math.PI*2;cone(c,.17,.55,GOLD,Math.cos(a)*.7,.3,Math.sin(a)*.7,null,4);ball(c,.1,0xd7263d,Math.cos(a)*.78,0,Math.sin(a)*.78)}
+    ball(c,.14,GOLD,0,.85,0);AN.push(t=>{c.rotation.y=t*.6;c.position.y=y+Math.sin(t*1.5)*.15})}
+
+  /* canvas textures */
+  function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+  function tag(g,a,x,y,z,h,b){
+    const big=b!=null,c=document.createElement('canvas'),cx=c.getContext('2d');
+    const f1=big?"76px 'Alfa Slab One',Georgia,serif":"800 56px Nunito,system-ui,sans-serif",f2="800 60px Nunito,system-ui,sans-serif";
+    cx.font=f1;let w=cx.measureText(a).width;if(big){cx.font=f2;w=Math.max(w,cx.measureText(b).width)}
+    const Wd=Math.min(2048,Math.ceil(w+(big?110:64))),H=big?236:104;c.width=Wd;c.height=H;
+    rr(cx,5,5,Wd-10,H-10,big?40:36);cx.fillStyle='#f5e9c8';cx.fill();cx.lineWidth=7;cx.strokeStyle='#1b3d7a';cx.stroke();
+    cx.textAlign='center';cx.textBaseline='middle';
+    if(big){cx.font=f1;cx.fillStyle='#d7263d';cx.fillText(a,Wd/2,H*.35);cx.font=f2;cx.fillStyle='#1c1c22';cx.fillText(b,Wd/2,H*.72)}
+    else{cx.font=f1;cx.fillStyle='#1c1c22';cx.fillText(a,Wd/2,H/2+3)}
+    const t=new T.CanvasTexture(c);t.anisotropy=4;
+    const s=new T.Sprite(new T.SpriteMaterial({map:t,depthWrite:false}));s.scale.set(h*Wd/H,h,1);s.position.set(x,y,z);g.add(s);return s}
+  const UNION=(x,Wd,H)=>{x.fillStyle='#012169';x.fillRect(0,0,Wd,H);const d=(c,lw)=>{x.strokeStyle=c;x.lineWidth=lw;x.beginPath();x.moveTo(0,0);x.lineTo(Wd,H);x.moveTo(Wd,0);x.lineTo(0,H);x.stroke()};d('#fff',H*.2);d('#c8102e',H*.07);x.fillStyle='#fff';x.fillRect(Wd/2-H*.167,0,H*.333,H);x.fillRect(0,H/2-H*.167,Wd,H*.333);x.fillStyle='#c8102e';x.fillRect(Wd/2-H*.1,0,H*.2,H);x.fillRect(0,H/2-H*.1,Wd,H*.2)};
+  const STRIPES=(x,Wd,H)=>{for(let i=0;i<13;i++){x.fillStyle=i%2?'#fff':'#b22234';x.fillRect(0,i*H/13,Wd,H/13+1)}};
+  const starAt=(x,cx,cy,r)=>{x.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,q=k%2?r*.42:r;x.lineTo(cx+Math.cos(a)*q,cy+Math.sin(a)*q)}x.closePath();x.fill()};
+  const BETSY=(x,Wd,H)=>{STRIPES(x,Wd,H);const cw=Wd*.4,ch=H*7/13;x.fillStyle='#3c3b6e';x.fillRect(0,0,cw,ch);x.fillStyle='#fff';for(let k=0;k<13;k++){const a=k/13*Math.PI*2-Math.PI/2;starAt(x,cw/2+Math.cos(a)*ch*.34,ch/2+Math.sin(a)*ch*.34,ch*.075)}};
+  const GRAND=(x,Wd,H)=>{STRIPES(x,Wd,H);x.save();x.scale(.42,7/13);UNION(x,Wd,H);x.restore()};
+  const LIBERTY=(x,Wd,H)=>{for(let i=0;i<9;i++){x.fillStyle=i%2?'#fff':'#c8102e';x.fillRect(i*Wd/9,0,Wd/9+1,H)}};
+  const FRANCE=(x,Wd,H)=>{x.fillStyle='#f7f7f2';x.fillRect(0,0,Wd,H);x.fillStyle='#d4a017';for(let i=0;i<5;i++)for(let j=0;j<3;j++){const cx=Wd*(i+.5)/5,cy=H*(j+.5)/3;x.beginPath();x.arc(cx,cy-7,6,0,7);x.arc(cx-7,cy+3,5,0,7);x.arc(cx+7,cy+3,5,0,7);x.fill()}};
+  const WHITEF=(x,Wd,H)=>{x.fillStyle='#fafafa';x.fillRect(0,0,Wd,H)};
+  function flag(g,x,y,z,draw,w,h,pole){
+    if(pole)cyl(g,.07,.09,pole,0xdedede,x,y,z,null,8);
+    const c=document.createElement('canvas');c.width=256;c.height=160;draw(c.getContext('2d'),256,160);
+    const geo=new T.PlaneGeometry(w,h,12,6);geo.translate(w/2,0,0);
+    const m=new T.Mesh(geo,new T.MeshStandardMaterial({map:new T.CanvasTexture(c),side:T.DoubleSide,roughness:.9}));
+    m.position.set(x+.06,y+(pole||0)-h/2-.05,z);m.castShadow=true;g.add(m);
+    FLAGS.push({geo,base:Float32Array.from(geo.attributes.position.array),ph:Math.random()*6});return m}
+  function parch(){const c=document.createElement('canvas');c.width=512;c.height=640;const x=c.getContext('2d');
+    x.fillStyle='#f1dfae';x.fillRect(0,0,512,640);x.fillStyle='#3a2a16';x.textAlign='center';
+    x.font="26px 'Alfa Slab One',Georgia,serif";x.fillText('IN CONGRESS, JULY 4, 1776',256,62);
+    x.font="40px 'Alfa Slab One',Georgia,serif";x.fillText('The Declaration',256,120);x.fillText('of Independence',256,166);
+    x.font="italic 23px Georgia,serif";['We hold these truths to be','self-evident, that all men are','created equal, that they are','endowed by their Creator with','certain unalienable Rights,','that among these are'].forEach((l,k)=>x.fillText(l,256,222+k*32));
+    x.fillStyle='#a3172a';x.font="bold italic 28px Georgia,serif";x.fillText('Life, Liberty and the',256,430);x.fillText('pursuit of Happiness.',256,466);
+    x.fillStyle='#2a1a0a';x.font="italic 50px 'Snell Roundhand','Brush Script MT','Segoe Script',cursive";x.fillText('John Hancock',256,566);
+    x.fillRect(110,584,292,2);return new T.CanvasTexture(c)}
+
+  /* layout */
+  const P=[],C=[],S=[],TG=[],SIDE=[];
+  for(let i=0;i<N;i++){const side=i%2?1:-1;SIDE.push(side);const p=new V(side*2.5,0,-i*36);P.push(p);C.push(new V(p.x+side*1.5,6.4,p.z+3));const s=new V(p.x+side*12,0,p.z-13);S.push(s);TG.push(new V(s.x,2.4,s.z))}
+  const cc=new T.CatmullRomCurve3(C),tc=new T.CatmullRomCurve3(TG);
+  const pc=new T.CatmullRomCurve3([new V(0,0,40),...P.map(p=>p.clone()),new V(0,0,P[N-1].z-50)]);
+
+  /* sky, stars, ground */
+  const skyU={top:{value:new T.Color(0x4f8fd8)},bot:{value:new T.Color(0xf6dcae)}};
+  const skyG=new T.Group();scene.add(skyG);
+  skyG.add(new T.Mesh(new T.SphereGeometry(300,24,16),new T.ShaderMaterial({uniforms:skyU,side:T.BackSide,depthWrite:false,
+    vertexShader:'varying vec3 vp;void main(){vp=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+    fragmentShader:'uniform vec3 top;uniform vec3 bot;varying vec3 vp;void main(){float h=clamp(vp.y*1.7+0.12,0.0,1.0);gl_FragColor=vec4(mix(bot,top,h),1.0);}'})));
+  const sa=new Float32Array(500*3);for(let k=0;k<500;k++){const th=Math.random()*Math.PI*2,ph=Math.random()*1.35;sa[k*3]=Math.sin(ph)*Math.cos(th)*250;sa[k*3+1]=Math.cos(ph)*250;sa[k*3+2]=Math.sin(ph)*Math.sin(th)*250}
+  const stg=new T.BufferGeometry();stg.setAttribute('position',new T.BufferAttribute(sa,3));
+  const stMat=new T.PointsMaterial({color:0xffffff,size:2,sizeAttenuation:false,transparent:true,opacity:0,fog:false,depthWrite:false});skyG.add(new T.Points(stg,stMat));
+  const GRASS=new T.Color(0x7fa650),SNOWC=new T.Color(0xeef2f5);
+  const gm=new T.MeshStandardMaterial({color:0x7fa650,roughness:1});
+  const ground=new T.Mesh(new T.PlaneGeometry(520,780),gm);ground.rotation.x=-Math.PI/2;ground.position.set(0,0,-220);ground.receiveShadow=true;scene.add(ground);
+  for(let k=0;k<14;k++){const sd=k%2?1:-1;const h=mk(scene,new T.SphereGeometry(1,14,8),0x6f9a55,sd*(100+Math.random()*40),-2,30-k*40,{ns:1});h.scale.set(40+Math.random()*25,10+Math.random()*12,45)}
+  mk(scene,new T.SphereGeometry(1.3,16,12),new T.MeshBasicMaterial({color:0xfff6d8,fog:false}),S[6].x+8,16,S[6].z-16,{ns:1});
+
+  /* path ribbon */
+  const samp=[];{const M=600,pos=[],idx=[];for(let k=0;k<=M;k++){const p=pc.getPoint(k/M),tg=pc.getTangent(k/M);let nx=-tg.z,nz=tg.x;const l=Math.hypot(nx,nz)||1;nx/=l;nz/=l;pos.push(p.x+nx*1.7,.04,p.z+nz*1.7,p.x-nx*1.7,.04,p.z-nz*1.7);samp.push(p);if(k<M){const a=k*2;idx.push(a,a+2,a+1,a+1,a+2,a+3)}}
+    const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();
+    const m=new T.Mesh(geo,new T.MeshStandardMaterial({color:0xc9a46e,roughness:1,side:T.DoubleSide}));m.receiveShadow=true;scene.add(m)}
+
+  /* trees */
+  {const segD=(x,z,a,b)=>{const dx=b.x-a.x,dz=b.z-a.z,l=dx*dx+dz*dz;let t=((x-a.x)*dx+(z-a.z)*dz)/l;t=Math.max(0,Math.min(1,t));return Math.hypot(x-a.x-t*dx,z-a.z-t*dz)};
+   const near=(x,z)=>{for(const p of samp)if((p.x-x)**2+(p.z-z)**2<40)return true;for(let i=0;i<N;i++){if((S[i].x-x)**2+(S[i].z-z)**2<150)return true;if(segD(x,z,C[i],S[i])<6)return true}return false};
+   const tr=[];for(let k=0;k<1200&&tr.length<340;k++){const x=(Math.random()*2-1)*85,z=40-Math.random()*560;if(!near(x,z))tr.push([x,z,.8+Math.random()*.9,Math.random()<.35])}
+   const tG=new T.CylinderGeometry(.25,.35,1.6,6);tG.translate(0,.8,0);
+   const pG=new T.ConeGeometry(1.6,4,7);pG.translate(0,3.4,0);
+   const oG=new T.IcosahedronGeometry(1.7,0);oG.translate(0,2.9,0);
+   const pines=tr.filter(t=>!t[3]),oaks=tr.filter(t=>t[3]);
+   const im1=new T.InstancedMesh(tG,mat(0x6b4a2a),tr.length),im2=new T.InstancedMesh(pG,new T.MeshStandardMaterial({color:0xffffff,flatShading:true,roughness:.9}),pines.length),im3=new T.InstancedMesh(oG,new T.MeshStandardMaterial({color:0xffffff,flatShading:true,roughness:.9}),oaks.length);
+   const m4=new T.Matrix4(),q=new T.Quaternion(),sc=new V(),col=new T.Color(),up=new V(0,1,0);let a=0,b=0;
+   tr.forEach(([x,z,s,oak],k)=>{m4.compose(new V(x,0,z),q.setFromAxisAngle(up,Math.random()*6),sc.set(s,s*(.85+Math.random()*.4),s));im1.setMatrixAt(k,m4);
+     if(oak){col.setHSL(.2+Math.random()*.1,.5,.33+Math.random()*.1);im3.setMatrixAt(b,m4);im3.setColorAt(b++,col)}else{col.setHSL(.3+Math.random()*.06,.45,.24+Math.random()*.1);im2.setMatrixAt(a,m4);im2.setColorAt(a++,col)}});
+   for(const im of[im1,im2,im3]){im.castShadow=true;im.receiveShadow=true;scene.add(im)}}
+
+  /* stop stars */
+  const starShape=new T.Shape();for(let k=0;k<10;k++){const a=Math.PI/2+k*Math.PI/5,r=k%2?.38:.9;k?starShape.lineTo(Math.cos(a)*r,Math.sin(a)*r):starShape.moveTo(Math.cos(a)*r,Math.sin(a)*r)}starShape.closePath();
+  const starGeo=new T.ExtrudeGeometry(starShape,{depth:.25,bevelEnabled:true,bevelSize:.06,bevelThickness:.06,bevelSegments:1});starGeo.center();
+  const starOff=new T.MeshStandardMaterial({color:0x7d8fb8,roughness:.5}),starOn=new T.MeshStandardMaterial({color:0xffffff,emissive:0xfff2b0,emissiveIntensity:.9,roughness:.3});
+  for(let i=0;i<N;i++){const g=new T.Group();const ry=Math.atan2(C[i].x-S[i].x,C[i].z-S[i].z),cs=Math.cos(ry),sn=Math.sin(ry);let lx=7.6;if(Math.abs(S[i].x+lx*cs+4.5*sn)>Math.abs(S[i].x-lx*cs+4.5*sn))lx=-lx;g.position.set(S[i].x+lx*cs+4.5*sn,0,S[i].z-lx*sn+4.5*cs);scene.add(g);cyl(g,.08,.1,2.4,0x6b4a2a,0,0,0,null,6);const sm=new T.Mesh(starGeo,starOff);sm.position.y=3;sm.castShadow=true;g.add(sm);STARS.push(sm)}
+
+  /* dioramas */
+  const B=[
+  g=>{box(g,11,.5,10,0x9cc46a,-3,0,0);water(g,8,10,6.5,0);
+    [[-3.6,0x3a6ea5,4,'New England'],[0,0xb5473a,4,'Middle'],[3.6,0xe0a030,5,'Southern']].forEach(([z,c,n,nm])=>{for(let k=0;k<n;k++)house(g,-7.6+k*1.55,z,1.05,1,1,0xf4efe4,c,0,.5);tag(g,nm+' Colonies',-7.6+(n-1)*.775,2.2,z,.55)});
+    flag(g,.6,.5,-1.8,UNION,1.8,1.1,4);ship(g,6.2,1.6,.42,UNION,Math.PI);crown(g,6.6,5,-2.6);tag(g,'King George III',6.6,3.6,-2.6,.5);tag(g,'Atlantic Ocean',6.4,1.1,4.1,.45)},
+  g=>{for(let k=0;k<28;k++){const a=k/28*Math.PI*2;if(a>1.15&&a<2)continue;const x=-2.5+Math.cos(a)*4,z=-.8+Math.sin(a)*3.6;cyl(g,.24,.24,2.4,0x7a5532,x,0,z,null,6);cone(g,.25,.5,0x7a5532,x,2.4,z,null,6)}
+    box(g,2.6,1.7,2.4,0x8a6440,-2.5,0,-1.2);cone(g,2.1,1.1,0x5a3a22,-2.5,1.7,-1.2,{ry:Math.PI/4},4);flag(g,-2.5,2.8,-1.2,UNION,1.6,1,3);
+    cannon(g,-2.5,3.6,0);person(g,-4.4,3.2,RED,{legs:WHITE,gun:1,ry:.3});person(g,-.6,3.3,RED,{legs:WHITE,gun:1,ry:-.3});
+    for(let k=0;k<6;k++){const hh=3+((k*7)%5);for(let j=0;j<hh;j++)cyl(g,.42,.42,.13,GOLD,3+(k%3),j*.14,1.2+Math.floor(k/3),null,14)}
+    ball(g,1.05,0x9b7b4a,5.8,1,-1.2);cone(g,.4,.6,0x9b7b4a,5.8,1.85,-1.2,null,8);tag(g,'Huge war debt!',4.4,3.1,2,.6);
+    flag(g,6.6,0,-3.4,FRANCE,1.6,1,4);person(g,5.2,-3.4,0xeeeeea,{legs:0xeeeeea,gun:1});tag(g,'France',7.4,4.7,-3.4,.5)},
+  g=>{cyl(g,.45,.6,3.2,0x6b4a2a,-5,0,-1.8,null,8);ball(g,2.6,0x4f8a3a,-5,4.8,-1.8);tag(g,'Liberty Tree',-5,7.8,-1.8,.55);
+    flag(g,-2.3,0,-3,LIBERTY,1.7,1.1,4.2);person(g,-3.4,.6,0x6a4a7a,{up:1,skin:1});person(g,-2.2,1.4,0x3a5a3a,{up:1});person(g,-4.4,1.6,0x8a5a3a,{up:1,skin:2});tag(g,'Sons of Liberty',-3.3,3.4,1.4,.5);
+    box(g,3.2,.5,2.4,0xfbf7ea,3,0,-.4);const sp=new T.Group();g.add(sp);sp.position.set(3,.55,-.4);box(sp,2.6,.7,1.8,0x7a1f1f,0,0,0);cyl(sp,.28,.32,1.6,0x8a6440,0,.7,0);ball(sp,.55,0x8a6440,0,2.5,0);
+    AN.push(t=>{sp.position.y=.55+Math.abs(Math.sin(t*1.4))*1.8});tag(g,'Stamp Act',5.6,2.4,-.4,.5);
+    ['TEA','GLASS','PAINT','PAPER'].forEach((w,k)=>{box(g,1,1,1,0xa57a45,-.9+k*1.35,0,3.2,{ry:k*.2-.3});tag(g,w,-.9+k*1.35,1.5,3.2,.42)})},
+  g=>{house(g,0,-4.2,5.4,3,3.4,0x9e4b35,0x3b3b3b);box(g,1.2,1.7,1.2,0xf2efe6,0,4.2,-4.2);cone(g,.62,1.4,0xf2efe6,0,5.9,-4.2,null,8);
+    for(let k=0;k<5;k++)person(g,-4.2,-1.4+k,RED,{legs:WHITE,gun:1,aim:k%2===0,ry:Math.PI/2});tag(g,'British soldiers',-4.4,3.3,.6,.5);
+    const cc=[0x6a4a3a,0x3a4a6a,0x5a5a3a,0x7a3a3a,0x4a4a4a,0x8a6a4a,0x2f4a3a];cc.forEach((c,k)=>person(g,1.6+(k%3)*1.2,-1.6+Math.floor(k/3)*1.4+(k%2)*.3,c,{ry:-Math.PI/2,up:k%2===1,skin:k===2?2:k%4,hat:k%3?undefined:0}));tag(g,'Angry crowd',3,3.4,.4,.5);
+    for(let k=0;k<4;k++){const sb=ball(g,.14,0xffffff,0,0,0,{ns:1});AN.push(t=>{const f=(t*.55+k*.25)%1;sb.position.set(2.4-f*5.6,1.9+Math.sin(f*Math.PI)*1.6,-1.2+k*.9)})}
+    const pf=ball(g,.4,PUFF,-3.1,1.75,-.4,{ns:1});AN.push(t=>{const f=(t*.7)%1;pf.scale.setScalar(.4+f*1.6);pf.position.x=-3.1+f*.6})},
+  g=>{water(g,18,11,0,-1.5);box(g,18,.5,2.4,0x7a5532,0,0,5.1);for(let k=0;k<7;k++)cyl(g,.15,.15,.8,0x5a3a22,-8+k*2.6,-.3,6.2,null,6);
+    box(g,18,.4,2.5,0x7fa650,0,0,-8.2);for(let k=0;k<5;k++)house(g,-7+k*3.4,-8.4,2.2,1.6,1.8+(k%2)*.6,0xd8c8a8,0x4a3a3a,0,.4);
+    const sh=ship(g,-.5,-2,1,UNION,0);[0x8a5a3a,0x5a4a3a,0x6a3a2a].forEach((c,k)=>person(sh,-2.2+k*1.7,k%2?.4:-.3,c,{y:1.1,feather:1,up:k!==1,s:.62,skin:k}));
+    [[-6,0],[-4.6,1.2],[-5.6,-3.8],[4.6,.8],[5.8,-1],[3.6,2.3],[6.4,-3.8],[-2.5,2],[1.5,1.6],[-7.2,-2]].forEach(([x,z],k)=>{const c=box(g,.6,.5,.6,0x8b5a2b,x,0,z,{ry:k});AN.push(t=>{c.position.y=.3+Math.sin(t*2+k)*.07;c.rotation.y=k+t*.1})});
+    const th=box(g,.6,.5,.6,0x8b5a2b,0,0,0);AN.push(t=>{const f=(t*.42)%1;th.position.set(.8+f*3,2+Math.sin(f*Math.PI)*1.4-f*1.8,-.8+f*2.2);th.rotation.z=f*4});
+    tag(g,'342 chests of tea!',-5.4,2.3,2.4,.55);tag(g,'Sons of Liberty in disguise',-.5,3,.4,.48)},
+  g=>{house(g,2.8,-3,5,4,3,0x9e4b35,0x4a4a4a);cyl(g,.55,.6,1.1,0xf2efe6,2.8,4.1,-3,null,8);cone(g,.75,1.1,0x5f9a8a,2.8,5.2,-3,null,8);
+    box(g,3.4,.85,1.3,0x6b4a2a,2.8,0,1.4);box(g,.7,.04,.5,0xfbf7ea,2.6,.85,1.4);cone(g,.05,.6,0xffffff,3.1,.9,1.3,{rz:.5},4);
+    [0x1f3f7a,0x3a3a3a,0x6a4a2a,0x2f5a4a,0x6a2a3a].forEach((c,k)=>person(g,1.2+k*.8,k%2?.25:2.6,c,{s:.85,ry:k%2?0:Math.PI}));tag(g,'12 colonies meet in Philadelphia',2.8,3.4,2.4,.48);
+    water(g,7,8,-5,-.5);ship(g,-5,-1.6,.5,UNION,Math.PI);for(let k=0;k<12;k++)ball(g,.16,0x222222,-8.3+k*.6,.35,2.6);tag(g,'Boston Harbor CLOSED',-5,3.1,2.4,.55)},
+  g=>{const cx=-4;box(g,3.4,3.4,5,0x8e4232,cx,0,-4.4);roof(g,3.4,5,1.5,0x3a3a3a,cx,3.4,-4.4);for(let k=0;k<3;k++)box(g,.06,.8,.5,WIN,cx+1.72,1.5,-5.8+k*1.4,{ns:1});
+    box(g,2,6,2,0x8e4232,cx,0,-1.4);box(g,1.7,1.5,1.7,0xf2efe6,cx,6,-1.4);box(g,1.25,1.1,1.25,0xf2efe6,cx,7.5,-1.4);cone(g,.62,3.2,0xf2efe6,cx,8.6,-1.4,null,8);
+    ball(g,.24,LANT,cx-.4,6.75,-.5,{ns:1});ball(g,.24,LANT,cx+.4,6.75,-.5,{ns:1});
+    const pl=new T.PointLight(0xffa030,2,18);pl.position.set(cx,6.8,.8);g.add(pl);AN.push(t=>{pl.intensity=1.6+Math.sin(t*13)*.25+Math.sin(t*7.3)*.2});
+    tag(g,'Two lanterns = by sea!',cx+3.4,6.2,-1.4,.55);
+    house(g,3,-3.6,2.4,2,2.2,0xd8c8a8,0x4a3a3a);house(g,6,-3.2,2.2,2,2,0xcfd8e0,0x3a3a4a);
+    const hr=new T.Group();g.add(hr);horse(hr,0x5a3a22);person(hr,-.1,0,0x1f3f7a,{y:.95,s:.8,legs:BUFF,ry:Math.PI/2});tag(hr,'Paul Revere',0,3.5,0,.5);
+    AN.push(t=>{hr.position.set(Math.sin(t*.45)*6,Math.abs(Math.sin(t*9))*.12,2.4);hr.rotation.y=Math.cos(t*.45)>0?0:Math.PI})},
+  g=>{water(g,18,2.6,0,-.6);box(g,2.4,.25,6.4,0x8a6440,0,.55,-.6);for(const sx of[-1.1,1.1]){box(g,.12,.6,6.4,0x6b4a2a,sx,.8,-.6);for(const zz of[-3.4,-1.6,.2,2])cyl(g,.12,.12,.7,0x5a3a22,sx,-.1,zz,null,6)}
+    [[-5,0x7a5230],[-3.6,0x2b4c8c],[-2.2,0x5a5a3a],[2.2,0x7a5230],[3.6,0x3a3a3a]].forEach(([x,c],k)=>{person(g,x,-3.9,c,{gun:1,aim:k%2===0,legs:BUFF,skin:k%4});if(k%2===0){const pf=ball(g,.35,PUFF,x+.3,1.75,-3,{ns:1});AN.push(t=>{const f=(t*.6+k*.3)%1;pf.scale.setScalar(.4+f*1.5);pf.position.z=-3+f*.8})}});
+    [-3,-1.8,1.8,3].forEach((x,k)=>person(g,x,3.2,RED,{legs:WHITE,gun:1,aim:k%2===1,ry:Math.PI}));
+    box(g,1.3,1.4,1.3,0xbdb6a6,6.2,0,-4.4);person(g,6.2,-4.4,BRONZE,{y:1.4,legs:BRONZE,hatC:BRONZE,sk:BRONZE,gun:1});
+    flag(g,-6.6,0,-4.6,GRAND,1.8,1.1,4.4);tag(g,'Minutemen',-3.6,3.3,-3.9,.5);tag(g,'Redcoats',2.4,3.2,3.2,.5);tag(g,'“The shot heard ’round the world”',0,5.3,-1.6,.6)},
+  g=>{const hx=-3;house(g,hx,-4.6,9,3,3.4,0x9e4b35,0x4a4a4a);box(g,2.3,4.6,2.3,0x9e4b35,hx,0,-2.7);mk(g,new T.CylinderGeometry(.6,.6,.1,20),0xffffff,hx,3.7,-1.5,{rx:Math.PI/2});
+    cyl(g,1.05,1.05,1.7,0xf2efe6,hx,4.6,-2.7,null,8);cyl(g,.7,.8,1.2,0xf2efe6,hx,6.3,-2.7,null,8);cone(g,.52,2.3,0xf2efe6,hx,7.5,-2.7,null,8);
+    const sx=3.4,sz=1.2;mk(g,new T.PlaneGeometry(3.4,4.2),new T.MeshStandardMaterial({map:parch(),roughness:.9,side:T.DoubleSide}),sx,3.3,sz);
+    for(const yy of[1.15,5.45])mk(g,new T.CylinderGeometry(.16,.16,3.8,10),0xe9d39c,sx,yy,sz,{rz:Math.PI/2});for(const px of[-1.95,1.95])cyl(g,.08,.08,5.7,0x6b4a2a,sx+px,0,sz-.08,null,6);
+    tag(g,'Written by Thomas Jefferson',sx,.55,sz+.5,.45);
+    const bx=-5.6,bz=1.8;for(const px of[-1.1,1.1])cyl(g,.12,.12,3.6,0x5a3a22,bx+px,0,bz,null,6);box(g,2.6,.35,.45,0x5a3a22,bx,3.4,bz);
+    const bp=[[0,1.75],[.32,1.72],[.5,1.55],[.56,1.2],[.64,.7],[.86,.25],[1,.05],[.98,0]].map(([a,b])=>new T.Vector2(a,b));
+    mk(g,new T.LatheGeometry(bp,16),new T.MeshStandardMaterial({color:0x7d5a2e,metalness:.55,roughness:.4,side:T.DoubleSide,flatShading:true}),bx,1.62,bz);box(g,.05,.9,.05,0x2a1a0a,bx+.12,1.7,bz+.72,{ns:1});tag(g,'Liberty Bell',bx,4.3,bz,.5)},
+  g=>{water(g,20,9,0,-.8,WAT2);box(g,20,.5,3.2,SNOWG,0,0,-6.6);box(g,20,.5,2.6,SNOWG,0,0,4.9);
+    for(let k=0;k<8;k++){const x=-8.5+k*2.4;cone(g,1,2.6,0x2f4a3a,x,.5,-7.2,null,7);cone(g,.5,1,0xffffff,x,2.15,-7.2,null,7)}
+    for(let k=0;k<16;k++){const r=(k*37%10)/10,ic=box(g,.6+r*.9,.16,.5+r*.7,0xeef4f8,-9+k*1.15,0,(k%3-1)*2.6-.8+r,{ry:r*3});AN.push(t=>{ic.position.y=.12+Math.sin(t*1.5+k)*.04})}
+    const bt=new T.Group();g.add(bt);bt.position.set(0,0,-.6);box(bt,5.4,.7,1.6,0x5b3a1e,0,-.15,0);box(bt,1.1,.7,1.1,0x5b3a1e,2.75,-.15,0,{ry:Math.PI/4});
+    [0x6f6f78,0x2b4c8c,0x7a5230,0x5a5a3a,0x2b4c8c,0x6f6f78].forEach((c,k)=>person(bt,-2.1+Math.floor(k/2)*1.2,k%2?.42:-.42,c,{sit:1,s:.62,y:.3,ry:-Math.PI/2,skin:k%4}));
+    person(bt,1.9,0,BLUE,{legs:BUFF,s:.85,y:.4,ry:Math.PI/2});flag(bt,.9,.4,.2,GRAND,1.1,.7,2.8);tag(bt,'George Washington',1.9,3,0,.48);
+    AN.push(t=>{bt.position.x=Math.sin(t*.22)*3;bt.rotation.z=Math.sin(t*1.7)*.03;bt.position.y=Math.sin(t*1.2)*.05});
+    tag(g,'Icy Delaware River',-6,1.4,2.8,.5);tag(g,'Trenton →',6.8,2.6,-6.4,.5)},
+  g=>{for(let k=0;k<8;k++)box(g,2.4,.14,.14,0x8a6440,-7.8+k*2.2,.6+(k%2)*.3,-4.4,{ry:k%2?.4:-.4});
+    for(let k=0;k<3;k++)cone(g,1.1,1.6,0xefe6d0,-7+k*2.4,0,-6.2,null,4);
+    cannon(g,-6.6,-1.6,.5);cannon(g,6.6,-1.6,-.5);
+    person(g,-.9,1,RED,{legs:WHITE,ry:Math.PI/2});box(g,1.2,.07,.07,0xd8d8d8,-.25,1.5,1);person(g,.9,1,BLUE,{legs:BUFF,ry:-Math.PI/2});tag(g,'British army surrenders',0,3.2,1,.5);
+    for(let k=0;k<4;k++){person(g,-5+k*.9,-1.8,RED,{legs:WHITE,gun:1,s:.9});person(g,1.6+k*.9,-1.8,BLUE,{legs:BUFF,gun:1,s:.9,skin:k%4})}
+    person(g,3.7,2.6,BLUE,{legs:BUFF,ry:Math.PI/2});person(g,5.1,2.6,0xf0f0ea,{legs:0xf0f0ea,ry:-Math.PI/2});box(g,.8,.14,.14,SKIN[0],4.4,1.4,2.6);
+    flag(g,6.4,0,1.2,FRANCE,1.6,1,4.2);tag(g,'France joins as our ally!',4.4,3.5,2.6,.55)},
+  g=>{[[-6,-4],[-3,-4.2],[0,-4.4],[3,-4.2],[6,-4],[-6.4,-1],[6.4,-1]].forEach(([x,z])=>{box(g,2.2,1.4,1.8,0x6e4a2a,x,0,z);roof(g,2.2,1.8,.9,0xe8eef2,x,1.4,z);box(g,.4,1.2,.4,0x7a7a7a,x+.6,1.5,z-.3)});
+    mk(g,new T.CylinderGeometry(.12,.12,1.3,6),0x5a3a22,0,.12,1.4,{rz:Math.PI/2,ry:.6});mk(g,new T.CylinderGeometry(.12,.12,1.3,6),0x5a3a22,0,.12,1.4,{rz:Math.PI/2,ry:-.6});
+    const f1=cone(g,.42,1.1,FLAME,0,.1,1.4,{ns:1},6),f2=cone(g,.22,.7,FLAME2,0,.15,1.4,{ns:1},6);
+    const fl=new T.PointLight(0xff8a2a,1.8,12);fl.position.set(0,1.4,1.4);g.add(fl);AN.push(t=>{f1.scale.y=1+Math.sin(t*12)*.15;f2.scale.y=1+Math.sin(t*15+1)*.2;fl.intensity=1.6+Math.sin(t*11)*.3});
+    for(let k=0;k<4;k++){const a=k/4*Math.PI*2+.4;person(g,Math.cos(a)*1.7,1.4+Math.sin(a)*1.7,0x6f6f78,{sit:1,s:.8,ry:Math.atan2(-Math.cos(a),-Math.sin(a)),skin:k})}
+    for(let k=0;k<4;k++)person(g,-6.6+k*.95,3.4,BLUE,{legs:BUFF,gun:1,ry:Math.PI/2,s:.9,skin:k%4});person(g,-2.4,3.4,BLUE,{legs:0xf2c14e,ry:-Math.PI/2,up:1});
+    tag(g,'Baron von Steuben',-2.4,3.2,3.4,.45);tag(g,'Freezing winter camp',4.6,2.6,1.6,.5)},
+  g=>{for(const[x,z]of[[-6,-1.4],[-2.6,-2]]){mk(g,new T.SphereGeometry(1,10,6),0x8a6a40,x,0,z,{sc:[2.2,.9,1.3]});cannon(g,x,z,.2,.55)}
+    flag(g,0,0,-4.2,BETSY,4,2.6,6.6);
+    for(let k=0;k<4;k++)person(g,-3.6+k*1.1,2,RED,{legs:WHITE,s:.95});for(let k=0;k<5;k++)box(g,.08,.08,1.6,0x4b2e1a,-.9+k*.15,k*.08,3.3,{ry:k*.7});
+    flag(g,-4.9,0,1,WHITEF,1.2,.8,3.2);
+    person(g,1.7,1.6,BLUE,{legs:BUFF,gun:1,ry:-Math.PI/4});person(g,2.7,1.2,BLUE,{legs:BUFF,gun:1,ry:-Math.PI/4,skin:2});person(g,3.4,2.2,0xf0f0ea,{legs:0xf0f0ea,gun:1,ry:-Math.PI/4});
+    water(g,7,9,6.4,-.8);ship(g,6.4,-2.8,.45,FRANCE,0);ship(g,6.6,1.4,.4,FRANCE,.3);
+    tag(g,'Cornwallis surrenders',-2,3.4,2.4,.5);tag(g,'French navy blocks the bay',6.4,3.4,-.6,.5)}
+  ];
+  for(let i=0;i<N;i++){const g=new T.Group();g.position.copy(S[i]);g.rotation.y=Math.atan2(C[i].x-S[i].x,C[i].z-S[i].z);scene.add(g);STG.push(g);B[i](g);
+    const lb=tag(g,STOPS[i].sg[0],STOPS[i].lx||0,8,0,2,STOPS[i].sg[1]);AN.push(t=>{lb.position.y=8+Math.sin(t*1.2+i)*.12})}
+
+  /* snow + fireworks */
+  const dot=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.45,'rgba(255,255,255,.85)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);return new T.CanvasTexture(c)})();
+  const SN=1400,sna=new Float32Array(SN*3);for(let k=0;k<SN;k++){sna[k*3]=(Math.random()*2-1)*36;sna[k*3+1]=Math.random()*26;sna[k*3+2]=(Math.random()*2-1)*36}
+  const sng=new T.BufferGeometry();sng.setAttribute('position',new T.BufferAttribute(sna,3));
+  const smat=new T.PointsMaterial({color:0xffffff,size:.28,map:dot,transparent:true,opacity:0,depthWrite:false});const snow=new T.Points(sng,smat);snow.frustumCulled=false;scene.add(snow);
+  const FW=[];const FC=[0xff4d5e,0xffffff,0x5aa9ff,0xffd84d];
+  function burst(p){let b=FW.find(f=>f.life<=0);if(!b){if(FW.length>=8)return;const n=80,geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(new Float32Array(n*3),3));
+      b={pts:new T.Points(geo,new T.PointsMaterial({size:.8,map:dot,transparent:true,blending:T.AdditiveBlending,depthWrite:false,fog:false})),v:new Float32Array(n*3),n,life:0};b.pts.frustumCulled=false;scene.add(b.pts);FW.push(b)}
+    b.pts.material.color.setHex(FC[Math.floor(Math.random()*4)]);b.life=1.8;b.pts.position.copy(p);b.pts.visible=true;
+    const a=b.pts.geometry.attributes.position.array;for(let i=0;i<b.n;i++){a[i*3]=a[i*3+1]=a[i*3+2]=0;const th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1),sp=5+Math.random()*2.5;b.v[i*3]=Math.sin(ph)*Math.cos(th)*sp;b.v[i*3+1]=Math.cos(ph)*sp;b.v[i*3+2]=Math.sin(ph)*Math.sin(th)*sp}
+    b.pts.geometry.attributes.position.needsUpdate=true}
+
+  /* environments */
+  const ENV={day:[0x4f8fd8,0xf6dcae,1.15,0xfff1d6,.65,0,0,130],summer:[0x2f80e8,0xd8efff,1.25,0xffffff,.7,0,0,140],winter:[0x8496aa,0xe4e9ee,.6,0xe8f0ff,.85,1,0,90],dusk:[0x253463,0xf3925e,.7,0xffb27a,.45,0,.45,110],night:[0x060c22,0x283062,.3,0x9fb4ff,.3,0,1,95],dawn:[0x5a7fc4,0xffc79a,.9,0xffd2a8,.55,0,.1,115],storm:[0x10172b,0x465169,.22,0xaab8d8,.38,1,.8,70],golden:[0x3a64b8,0xffbf7f,1.05,0xffd7a0,.6,0,.15,130]};
+  const mkE=a=>({top:new T.Color(a[0]),bot:new T.Color(a[1]),sun:a[2],sc:new T.Color(a[3]),hemi:a[4],snow:a[5],night:a[6],far:a[7]});
+  const E={};for(const k in ENV)E[k]=mkE(ENV[k]);
+  const cur=mkE(ENV.day);const cl=e=>({top:e.top.clone(),bot:e.bot.clone(),sc:e.sc.clone(),sun:e.sun,hemi:e.hemi,snow:e.snow,night:e.night,far:e.far});
+  function mixE(a,b,k){cur.top.copy(a.top).lerp(b.top,k);cur.bot.copy(a.bot).lerp(b.bot,k);cur.sc.copy(a.sc).lerp(b.sc,k);for(const f of['sun','hemi','snow','night','far'])cur[f]=a[f]+(b[f]-a[f])*k}
+  function applyE(){skyU.top.value.copy(cur.top);skyU.bot.value.copy(cur.bot);scene.fog.color.copy(cur.bot);scene.fog.far=cur.far;scene.fog.near=cur.far*.32;sun.intensity=cur.sun;sun.color.copy(cur.sc);hemi.intensity=cur.hemi;
+    gm.color.copy(GRASS).lerp(SNOWC,cur.snow);smat.opacity=cur.snow*.9;stMat.opacity=cur.night;WIN.emissiveIntensity=.1+cur.night*1.2}
+
+  /* state */
+  let u=st.stop/(N-1),ua=u,ub=u,pr=1,dur=1,tgt=st.stop,pending=true,intro=reduce?1:0,yaw=0,drag=null,vis=true,tt=0,last=performance.now(),fwT=0,partyT=0;
+  let eA=cl(E[STOPS[tgt].env]),eB=eA;mixE(eA,eA,0);applyE();
+  for(const i of st.visited)if(i>=0&&i<N)STARS[i].material=starOn;
+  const IP=new V(0,40,58),IT=new V(0,0,-40),SUNOFF=new V(14,28,12);
+  const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+
+  function goTo(i){tgt=i;ua=u;ub=i/(N-1);eA=cl(cur);eB=E[STOPS[i].env];pr=0;const steps=Math.abs(ub-ua)*(N-1);dur=reduce?0:steps<.001?.01:Math.min(5,1.3+steps*.55);pending=true}
+  function light(i){STARS[i].material=starOn;pop[i]=1}
+  function party(){partyT=4}
+
+  cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:yaw};cv.style.cursor='grabbing'});
+  addEventListener('pointermove',e=>{if(drag)yaw=Math.max(-1.1,Math.min(1.1,drag.y-(e.clientX-drag.x)*.004))});
+  const endDrag=()=>{drag=null;cv.style.cursor=''};addEventListener('pointerup',endDrag);addEventListener('pointercancel',endDrag);
+
+  const ro=new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<1?66:52;cam.updateProjectionMatrix()});ro.observe(view);
+  const io=new IntersectionObserver(es=>{vis=es[0].isIntersecting});io.observe(view);
+  document.addEventListener('visibilitychange',()=>{last=performance.now()});
+
+  function frame(now){
+    requestAnimationFrame(frame);
+    const dt=Math.min(.05,(now-last)/1000);last=now;if(!vis||document.hidden)return;tt+=dt;
+    if(pr<1){pr=dur>0?Math.min(1,pr+dt/dur):1;const e=ease(pr);u=ua+(ub-ua)*e;mixE(eA,eB,e);applyE()}
+    if(intro<1)intro=Math.min(1,intro+dt/3.4);
+    if(pending&&pr>=1&&intro>=1){pending=false;visit(tgt)}
+    let cp=cc.getPoint(u),tp=tc.getPoint(u);
+    const mv=pr<1?Math.sin(Math.PI*pr):0;
+    if(mv>0){const dir=Math.sign(ub-ua)||1,ah=cc.getPoint(Math.min(1,Math.max(0,u+dir*.02)));ah.y=4;tp.lerp(ah,mv*.6);cp.y+=Math.sin(tt*10)*.07*mv;yaw*=.9}
+    if(intro<1){const k=ease(intro);cp=IP.clone().lerp(cp,k);tp=IT.clone().lerp(tp,k)}
+    if(cam.aspect<1)cp.lerp(tp,.2);
+    cam.position.copy(cp);cam.lookAt(tp);cam.rotateY(yaw);
+    skyG.position.copy(cp);sun.target.position.copy(tp);sun.position.copy(tp).add(SUNOFF);
+    if(!reduce){
+      for(const a of AN)a(tt,dt);
+      for(const f of FLAGS){const p=f.geo.attributes.position,b=f.base;for(let k=0;k<p.count;k++){const x=b[k*3];p.array[k*3+2]=Math.sin(x*2.6-tt*5+f.ph)*.09*x}p.needsUpdate=true;f.geo.computeVertexNormals()}
+      if(cur.snow>.01){snow.position.set(cp.x,0,cp.z);const a=sng.attributes.position.array;for(let k=0;k<SN;k++){a[k*3+1]-=dt*(1.6+(k%5)*.35);a[k*3]+=Math.sin(tt+k)*dt*.3;if(a[k*3+1]<0)a[k*3+1]+=26}sng.attributes.position.needsUpdate=true}
+      if(partyT>0)partyT-=dt;
+      if((tgt===8||tgt===12||partyT>0)&&pr>=1&&intro>=1){fwT-=dt;if(fwT<0){fwT=partyT>0?.25:.7+Math.random()*.6;burst(STG[tgt].localToWorld(new V((Math.random()*2-1)*7,9+Math.random()*4,-3-Math.random()*3)))}}
+      for(const b of FW)if(b.life>0){b.life-=dt;const a=b.pts.geometry.attributes.position.array;for(let i=0;i<b.n;i++){b.v[i*3+1]-=4*dt;a[i*3]+=b.v[i*3]*dt;a[i*3+1]+=b.v[i*3+1]*dt;a[i*3+2]+=b.v[i*3+2]*dt;b.v[i*3]*=.985;b.v[i*3+2]*=.985}b.pts.geometry.attributes.position.needsUpdate=true;b.pts.material.opacity=Math.min(1,b.life);if(b.life<=0)b.pts.visible=false}
+      STARS.forEach((s,i)=>{s.rotation.y=tt*1.2+i;if(pop[i]>0){pop[i]=Math.max(0,pop[i]-dt*1.2);s.scale.setScalar(1+Math.sin(pop[i]*Math.PI)*.7);s.position.y=3+Math.sin(pop[i]*Math.PI)*.8}})
+    }
+    R.render(scene,cam);
+  }
+  requestAnimationFrame(frame);
+  $('#load').remove();
+  return {goTo,light,party};
+}
+
+function boot(d){
+  const sv=(d&&Array.isArray(d.visited))?d:load();
+  if(sv){st.stop=Math.max(0,Math.min(N-1,sv.stop|0));st.visited=Array.isArray(sv.visited)?sv.visited.filter(n=>Number.isInteger(n)&&n>=0&&n<N):[];st.best=sv.best|0}
+  renderFlag();renderCard();renderDots();qStart();oStart();
+  const fonts=document.fonts?Promise.race([Promise.all([document.fonts.load("76px 'Alfa Slab One'"),document.fonts.load("800 56px Nunito")]),new Promise(r=>setTimeout(r,2500))]):Promise.resolve();
+  fonts.catch(()=>{}).then(()=>{
+    try{W=initWorld()}catch(e){W=null;const l=$('#load');if(l){l.textContent='3D is not available on this device, but every stop still works: use the card and the stops below.';l.style.fontSize='18px'}visit(st.stop)}
+  });
+}
+window.claude?.hot?.snapshot?.(()=>({stop:st.stop,visited:st.visited,best:st.best}));
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
