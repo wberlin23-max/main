@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hepatobiliary system in 3D</title>
+<meta name="claude:search" content="An interactive 3D explainer of the liver, gallbladder and bile ducts for radiology learning. Rotate a model with Couinaud segments and vessels, pick one of twenty liver, vascular, gallbladder or bile duct conditions to see how it changes the anatomy, and compare a schematic four-phase CT slice with ultrasound, CT and MRI findings. Dark reading-room look, like an anatomy atlas crossed with a radiology teaching file.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#121517;--p:#1a1f22;--ink:#ece7e1;--mute:#a49c94;--line:#2b3236;--liv:#6c211b;--acc:#c6d45c;--pv:#7b6fd0;--ha:#c9433a}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.4vw,46px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1320px;margin-inline:auto}
+header{background:var(--liv)}
+h1{font-weight:800;font-size:clamp(32px,4.6vw,52px);line-height:1.05;margin:0 0 10px}
+.lede{margin:0 0 20px;max-width:66ch;color:#f3dcd6}
+#pick{display:flex;flex-wrap:wrap;gap:10px 22px}
+.grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.grp b{font-size:13px;font-weight:600;color:#f2c8bf;margin-right:2px}
+.chip{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid rgba(255,255,255,.24);background:rgba(0,0,0,.2);color:#fff;cursor:pointer}
+.chip:hover{background:rgba(0,0,0,.34)}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#1c200b;font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media(max-width:700px){#pick{display:grid;gap:8px}.grp{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.grp b{flex:none;width:5.6em;line-height:1.2}.chip{flex:none}}
+main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);--vh:clamp(440px,72vh,800px)}
+#view{position:relative;height:var(--vh);background:radial-gradient(ellipse at 45% 42%,#252d31,#0d1012 75%);overflow:hidden;touch-action:none}
+#gl{display:block;width:100%;height:100%;cursor:grab}
+#tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.tag{position:absolute;transform:translate(-50%,-50%);font-size:13px;line-height:1.2;padding:3px 8px;border-radius:10px;background:rgba(12,15,17,.8);color:var(--ink);white-space:nowrap}
+.tag.dim{opacity:.55}
+.tag.seg{background:none;font-weight:800;font-size:17px;text-shadow:0 1px 3px #000,0 0 10px #000}
+.tag.pl{background:var(--acc);color:#1c200b;font-weight:600;z-index:2}
+.hint{position:absolute;top:10px;left:14px;right:14px;margin:0;font-size:13px;color:var(--mute);pointer-events:none}
+.no3d .hint{top:40%;text-align:center;font-size:16px;color:var(--ink)}
+.tools{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tools button,.rng{font:inherit;font-size:14px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:rgba(18,21,23,.88);color:var(--ink);display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.tools button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.rng input{width:110px;accent-color:var(--acc)}
+.no3d .tools{display:none}
+.side{max-height:var(--vh);overflow:auto;padding:24px clamp(16px,2.4vw,34px) 32px;background:var(--p)}
+#gn{margin:0;font-size:13px;color:var(--acc);font-weight:600}
+#nm{font-size:clamp(24px,2.5vw,32px);line-height:1.1;margin:4px 0 10px;font-weight:800}
+#sm{margin:0 0 14px;color:#dcd5ce}
+dl{margin:0}
+.row{padding:10px 0;border-top:1px solid var(--line)}
+dt{font-size:13px;font-weight:600;color:var(--mute);margin-bottom:2px}
+dd{margin:0}
+.row.hi dd{color:var(--acc);font-weight:600}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);--vh:clamp(360px,60vh,560px)}.side{max-height:none}}
+.lab{background:#08090a}
+.labhead{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px 48px;align-items:end;margin-bottom:22px}
+h2.big{font-size:clamp(28px,3.4vw,42px);line-height:1.05;margin:0 0 10px;font-weight:800}
+.labhead p{margin:0;max-width:62ch}
+#labnote{display:block;margin-top:10px;color:var(--acc);font-weight:600}
+.sl{font-size:13px;color:var(--mute);margin:0}
+.bar{display:flex;height:34px;border-radius:6px;overflow:hidden;margin:4px 0 12px;font-size:13px;font-weight:600}
+.bar span{display:flex;align-items:center;padding:0 10px;white-space:nowrap;overflow:hidden;color:#fff}
+.pvb{background:var(--pv)}.hab{background:var(--ha)}
+.phases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+figure{margin:0}
+figure canvas{display:block;width:100%;border-radius:6px;background:#000}
+figcaption{padding-top:8px;font-size:14px;color:var(--mute)}
+figcaption b{display:block;font-size:16px;color:var(--ink)}
+.roi{display:block;color:var(--acc);font-variant-numeric:tabular-nums;margin-top:2px}
+@media(max-width:760px){.phases{grid-template-columns:repeat(2,minmax(0,1fr))}.labhead{grid-template-columns:minmax(0,1fr)}}
+.nums h2{font-size:clamp(26px,3vw,36px);line-height:1.05;margin:0 0 6px;font-weight:800}
+.nums>.wrap>p{margin:0 0 24px;color:var(--mute)}
+.six{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:26px 30px}
+@media(max-width:1000px){.six{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.six{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.num b{display:block;font-size:clamp(38px,4.2vw,54px);line-height:1;color:var(--acc);font-weight:800}
+.num span{display:block;font-weight:600;margin-top:8px}
+.num small{display:block;color:var(--mute);font-size:14px;line-height:1.4;margin-top:2px}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer p{margin:0;max-width:80ch}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <h1>Hepatobiliary system in 3D</h1>
+  <p class="lede">The liver, gallbladder and bile ducts as radiology sees them. Spin the model, pick a condition, and see what it does to the anatomy and to a four-phase CT.</p>
+  <nav id="pick" aria-label="Conditions"></nav>
+ </div>
+</header>
+
+<main>
+ <section id="view" aria-label="3D model of the liver, gallbladder, bile ducts and nearby organs">
+  <canvas id="gl"></canvas>
+  <div id="tags" aria-hidden="true"></div>
+  <p class="hint" id="hint">Drag to rotate · pinch or scroll to zoom · two fingers or right-drag to pan</p>
+  <div class="tools">
+   <button id="bLab" aria-pressed="true">Labels</button>
+   <button id="bSeg" aria-pressed="true">Couinaud segments</button>
+   <label class="rng" for="op">See-through <input id="op" type="range" min="0.15" max="1" step="0.01" value="0.62"></label>
+   <button id="bHome">Reset view</button>
+  </div>
+ </section>
+ <aside class="side" id="side" aria-live="polite">
+  <p id="gn"></p>
+  <h2 id="nm"></h2>
+  <p id="sm"></p>
+  <dl id="dl"></dl>
+ </aside>
+</main>
+
+<section class="band lab" aria-label="Four-phase CT">
+ <div class="wrap">
+  <div class="labhead">
+   <div>
+    <h2 class="big">Four-phase CT: timing is the diagnosis</h2>
+    <p>Schematic axial slice at the porta hepatis (image left is the patient's right), soft-tissue window 400/50. The same slice is shown before contrast and at three moments after injection.<span id="labnote"></span></p>
+   </div>
+   <div>
+    <p class="sl">Normal liver blood supply</p>
+    <div class="bar"><span class="pvb" style="width:75%">Portal vein 75%</span><span class="hab" style="width:25%">Artery 25%</span></div>
+    <p class="sl">HCC and most hypervascular tumors</p>
+    <div class="bar"><span class="hab" style="width:100%">Hepatic artery, nearly all</span></div>
+    <p class="sl">So tumors light up in the arterial phase, before the portal-fed liver peaks, then look darker once it catches up.</p>
+   </div>
+  </div>
+  <div class="phases" id="phases"></div>
+ </div>
+</section>
+
+<section class="band nums" aria-label="Upper limits of normal">
+ <div class="wrap">
+  <h2>Upper limits of normal</h2>
+  <p>Common adult cut-offs; they vary by source, age and institution.</p>
+  <div class="six" id="six"></div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap"><p>A schematic teaching model: not to scale, not real patient images, and not for diagnosis. Attenuation values (HU) are illustrative, chosen to show each enhancement pattern.</p></div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const HU={aorta:[40,280,170,120],pv:[40,110,170,120],ivc:[40,60,140,120],liver:[58,75,115,95],spleen:[48,130,120,100],gbw:[40,90,100,90]};
+const BP=[40,270,165,118];
+const CIR={nod:0.055,rs:0.8,cau:1.7,ll:1.12,lcol:'#8c5236',spleen:1.5};
+const P=[
+{id:'normal',g:'Normal',n:'Normal anatomy',t:'Normal anatomy and Couinaud segments',cam:'home',
+s:'Eight Couinaud segments, each with its own portal triad (portal vein, hepatic artery, bile duct) at its center and hepatic veins running between them.',
+a:'An apartment building with eight units: supply pipes (the portal triad) run up the middle of each unit, drains (hepatic veins) run in the walls between them. A surgeon can remove one unit without flooding the neighbors.',
+us:'Liver span up to about 16 cm; texture homogeneous and slightly brighter than renal cortex. Portal flow runs toward the liver (hepatopetal); hepatic veins have a triphasic waveform.',
+ct:'Unenhanced liver about 55–65 HU, a little brighter than spleen. Phases: late arterial about 35 s, portal venous about 70 s, delayed 3–5 min.',
+mr:'Liver brighter than spleen on T1, darker on T2. Gadoxetate (Eovist) is taken up by hepatocytes, so normal liver turns bright in the 20-minute hepatobiliary phase.',
+sign:'Numbering runs clockwise in the frontal view: I caudate, II–III left lateral, IV medial, V–VIII right lobe.',
+pearl:'Cantlie\'s line (gallbladder fossa to IVC, along the middle hepatic vein) is the true right–left divide, not the falciform ligament.',
+lab:'Watch the order: aorta lights first, then portal vein and liver peak together, then everything evens out.',
+c:{roi:[['Spleen',HU.spleen],['Aorta',HU.aorta]]}},
+
+{id:'steatosis',g:'Diffuse liver',n:'Fatty liver',t:'Hepatic steatosis (fatty liver)',cam:'liver',m:{lcol:'#cfa851',sc:1.06,op:0.72},
+s:'Fat builds up inside liver cells from obesity and metabolic syndrome (MASLD), alcohol or drugs. The most common liver abnormality on imaging.',
+a:'Marbling in a steak: fat threaded through the tissue makes it brighter on ultrasound and darker on CT.',
+us:'Liver brighter than the right kidney\'s cortex; the beam fades with depth, so the diaphragm and portal vein walls blur.',
+ct:'Unenhanced liver below about 40 HU, or at least 10 HU darker than the spleen. Vessels stand out against the liver even without contrast.',
+mr:'Signal drops on opposed-phase compared with in-phase T1. Proton density fat fraction (PDFF) of 5% or more is steatosis and grades severity.',
+sign:'Focal fat sparing: a normal-looking patch beside the gallbladder fossa or in segment IV, not a mass.',
+pearl:'Fat can also gather focally and mimic a lesion. Chemical-shift MRI settles it: fat drops out, tumor does not.',
+lab:'Before contrast the liver is darker than the spleen, the reverse of normal.',
+c:{liver:[25,40,75,65],roi:[['Spleen',HU.spleen]]}},
+
+{id:'hepatitis',g:'Diffuse liver',n:'Hepatitis',t:'Acute hepatitis',cam:'liver',m:{sc:1.08,lcol:'#a8443a',gbWall:1,gbDist:0.8,op:0.55},
+s:'Inflammation of the liver from viruses (A–E), alcohol, drugs or autoimmune disease. Imaging is often normal; its main job is to rule out a blocked bile duct.',
+a:'A swollen sponge: the liver soaks up fluid, and the excess collects around the portal tracts and in the gallbladder wall.',
+us:'Enlarged, darker liver that can make portal triad walls stand out (the nonspecific "starry sky"). Gallbladder often small with a thick, layered wall.',
+ct:'Hepatomegaly, a low-density collar of edema around the portal veins, gallbladder wall edema, small reactive nodes at the porta hepatis.',
+mr:'Periportal T2-bright edema and patchy enhancement; findings are nonspecific.',
+sign:'Thick gallbladder wall around a small, stone-free lumen: think hepatitis before cholecystitis.',
+pearl:'Chronic hepatitis B can cause HCC even without cirrhosis, so it qualifies for surveillance. Chronic B and C are classic routes to cirrhosis.',
+lab:'The dark collar around the portal vein is periportal edema; the gallbladder wall is thick and layered.',
+c:{liver:[55,72,105,92],collar:1,gb:{s:0.75,wall:'edema'},roi:[['Periportal',[22,22,25,25]]]}},
+
+{id:'cirrhosis',g:'Diffuse liver',n:'Cirrhosis',t:'Cirrhosis and portal hypertension',cam:'wide',m:Object.assign({asc:1,op:0.85},CIR),
+s:'End-stage scarring: fibrosis breaks the liver into regenerative nodules. It leads to portal hypertension and raises the risk of HCC.',
+a:'A city rebuilt as walled compounds: scar walls box the tissue into nodules, and traffic (portal blood) backs up into side streets (varices).',
+us:'Nodular surface (best with a high-frequency probe), coarse texture, ascites, splenomegaly; portal vein over 13 mm or reversed flow. Elastography measures stiffness.',
+ct:'Caudate and left lateral segments grow while the right lobe and segment IV shrink (caudate-to-right-lobe ratio over 0.65); varices, recanalized paraumbilical vein, ascites.',
+mr:'Regenerative nodules (some dark from iron) and reticular fibrosis that enhances late; MR elastography stages fibrosis.',
+sign:'Expanded gallbladder fossa sign and right posterior hepatic notch sign.',
+pearl:'A new arterially enhancing nodule in a cirrhotic liver is HCC until proven otherwise; that is what LI-RADS is for.',
+lab:'Lumpy outline, shrunken right lobe, ascites around the edge and a big spleen: portal hypertension in one slice.',
+c:{cir:1,asc:1,spleen:1.4,liver:[55,70,105,92],roi:[['Ascites',[8,8,8,8]]]}},
+
+{id:'iron',g:'Diffuse liver',n:'Iron overload',t:'Iron overload (hemochromatosis)',cam:'wide',m:{lcol:'#3e2320',op:0.9},
+s:'Excess iron in tissue. The pattern names the cause: genetic hemochromatosis loads liver cells, pancreas and heart; transfusions load the liver, spleen and marrow.',
+a:'Iron acts like a magnet inside the scanner: it scrambles nearby signal, so loaded organs go dark on MRI.',
+us:'Usually normal or nonspecific; ultrasound cannot see iron.',
+ct:'Unenhanced liver above about 70 HU because iron is dense. Amiodarone, glycogen storage disease and Wilson disease can do the same.',
+mr:'Liver darker than paraspinal muscle on T2 and T2*; darker on in-phase than opposed-phase (the reverse of fat). R2* or T2* maps measure liver iron.',
+sign:'Spleen spared points to genetic hemochromatosis; dark spleen too points to transfusional iron.',
+pearl:'Pancreatic iron in genetic hemochromatosis predicts diabetes; cardiac T2* is checked as well.',
+lab:'Before contrast the liver is brighter than the spleen and even the blood: iron is dense on CT.',
+c:{liver:[90,102,132,114],roi:[['Spleen',HU.spleen]]}},
+
+{id:'cyst',g:'Focal liver lesions',n:'Simple cyst',t:'Simple hepatic cyst',cam:'liver',m:{op:0.42},
+s:'A fluid-filled cavity lined by bile-duct-type cells. Very common, benign and usually found by chance.',
+a:'A water balloon: sound passes straight through, CT reads it as water, and contrast never gets in.',
+us:'Anechoic (black), thin or invisible wall, bright band behind it (posterior acoustic enhancement).',
+ct:'Water density (0–20 HU), sharp margin, no enhancement in any phase.',
+mr:'Very bright on T2, dark on T1, no enhancement.',
+sign:'Posterior acoustic enhancement on ultrasound.',
+pearl:'Septations, wall nodules or enhancement mean it is not simple: think mucinous cystic neoplasm or hydatid cyst.',
+lab:'Water stays water: the cyst reads near 0 HU in every phase.',
+c:{les:[{u:-0.55,v:-0.22,r:0.1,t:'solid',hu:[5,5,5,5]}],roi:[['Cyst',[5,5,5,5]]]}},
+
+{id:'hemangioma',g:'Focal liver lesions',n:'Hemangioma',t:'Hemangioma',cam:'right',m:{op:0.42},
+s:'The most common benign liver tumor: a tangle of blood-filled vascular spaces. Usually incidental and rarely bleeds.',
+a:'A sponge soaking up ink from the edges: contrast pools at the rim in puddles and slowly fills toward the center.',
+us:'Well-defined, uniformly bright (hyperechoic) lesion, sometimes with posterior enhancement.',
+ct:'Peripheral, nodular, discontinuous enhancement that fills in toward the center; the puddles match the aorta in every phase.',
+mr:'Very bright on T2 ("light bulb"), with the same peripheral nodular fill-in after gadolinium.',
+sign:'Peripheral nodular discontinuous enhancement with centripetal fill-in.',
+pearl:'Small "flash-filling" hemangiomas fill completely in the arterial phase and mimic hypervascular tumors; check that they track the blood pool.',
+lab:'Follow the puddles: rim first, then inward, until the whole lesion matches the blood on delayed.',
+c:{les:[{u:-0.6,v:0.1,r:0.14,t:'hem'}],roi:[['Puddles',BP],['Aorta',HU.aorta]]}},
+
+{id:'fnh',g:'Focal liver lesions',n:'FNH',t:'Focal nodular hyperplasia (FNH)',cam:'liver',m:{op:0.42},
+s:'A benign overgrowth of normal liver cells around an abnormal artery, usually in young women. No malignant potential.',
+a:'A neighborhood built around one water main: a central artery feeds it from the inside out, leaving a scar-like hub in the middle.',
+us:'Often subtle and close to normal liver (a "stealth lesion"); color Doppler may show spoke-wheel vessels.',
+ct:'Bright, uniform arterial enhancement, then fades to match liver; the central scar is dark early and enhances late.',
+mr:'Close to liver on T1 and T2 with a T2-bright scar; with gadoxetate it stays as bright as liver, or brighter, in the hepatobiliary phase.',
+sign:'Central scar with delayed enhancement; spoke-wheel vessels.',
+pearl:'Hepatobiliary-phase brightness separates FNH (keeps contrast) from adenoma (usually loses it).',
+lab:'Bright early, then blends into the liver; only the central scar lights up late.',
+c:{les:[{u:0.05,v:-0.42,r:0.12,t:'scar',hu:[52,150,112,95],scar:[35,40,90,118]}],roi:[['FNH',[52,150,112,95]],['Scar',[35,40,90,118]]]}},
+
+{id:'adenoma',g:'Focal liver lesions',n:'Adenoma',t:'Hepatocellular adenoma',cam:'liver',m:{op:0.42},
+s:'A benign tumor of liver cells linked to oral contraceptives, anabolic steroids and glycogen storage disease. It can bleed and occasionally turns malignant.',
+a:'A building with no plumbing out: liver cells without bile ducts, so they cannot take up and pass bile-excreted contrast.',
+us:'Variable; bright if it holds fat, mixed if it has bled.',
+ct:'Arterial enhancement, then similar to or slightly darker than liver; may contain fat or fresh blood (bright on unenhanced CT).',
+mr:'Subtype matters: HNF1α type drops signal on opposed-phase (fat); inflammatory type is T2-bright with a bright rim ("atoll sign"). Usually dark in the hepatobiliary phase.',
+sign:'Fat or bleeding inside a well-defined, arterially enhancing mass in a young woman.',
+pearl:'Over 5 cm, any adenoma in a man, or the β-catenin subtype: usually removed because of bleeding and cancer risk.',
+lab:'Arterial brightening without true washout; the slightly low unenhanced density hints at fat.',
+c:{les:[{u:-0.62,v:-0.2,r:0.13,t:'solid',hu:[40,125,105,88]}],roi:[['Adenoma',[40,125,105,88]]]}},
+
+{id:'hcc',g:'Focal liver lesions',n:'HCC',t:'Hepatocellular carcinoma (HCC)',cam:'liver',m:Object.assign({op:0.42},CIR),
+s:'The most common primary liver cancer, arising mostly in cirrhosis or chronic hepatitis B.',
+a:'An intruder that uses only the express lane: HCC takes hepatic artery blood, so it lights up first and empties first while the portal-fed liver catches up.',
+us:'Surveillance every 6 months, with or without AFP, in at-risk patients; a new nodule of 1 cm or more triggers multiphase CT or MRI.',
+ct:'Nonrim arterial phase hyperenhancement, then washout (darker than liver) on portal venous or delayed, with an enhancing capsule.',
+mr:'Same LI-RADS features, plus mild T2 brightness, restricted diffusion and darkness in the hepatobiliary phase.',
+sign:'Wash-in, washout, capsule: in an at-risk liver, LI-RADS 5 means definite HCC without biopsy.',
+pearl:'Check the portal vein: enhancing soft tissue inside it is tumor in vein (LR-TIV) and changes staging and treatment.',
+lab:'Brighter than liver in arterial, darker by portal venous and delayed, with a bright capsule appearing late.',
+c:{cir:1,spleen:1.2,liver:[55,70,105,92],les:[{u:-0.58,v:-0.2,r:0.14,t:'cap',hu:[45,140,82,70],cap:[45,135,112,115]}],roi:[['HCC',[45,140,82,70]]]}},
+
+{id:'mets',g:'Focal liver lesions',n:'Metastases',t:'Liver metastases',cam:'liver',m:{op:0.42},
+s:'Spread from another cancer; in a liver without cirrhosis, far more common than primary liver cancer. Colon, pancreas, lung, breast and stomach lead.',
+a:'Seeds carried in on the portal stream: several, scattered, different sizes.',
+us:'Dark lesions with a darker halo (a "target" or bull\'s-eye).',
+ct:'Hypovascular (colon, lung, pancreas): darker than liver on portal venous, with a brighter rim. Hypervascular (neuroendocrine, kidney, melanoma, thyroid): best seen arterial.',
+mr:'Restricted diffusion, mild T2 brightness, dark in the hepatobiliary phase; the most sensitive test before surgery.',
+sign:'Several lesions of different sizes with peripheral rim enhancement.',
+pearl:'Calcified metastases suggest mucinous colon or ovarian cancer. A cirrhotic liver rarely hosts metastases.',
+lab:'Several dark spots with brighter rims, clearest in the portal venous phase.',
+c:{les:[[-0.6,-0.18,0.1],[-0.15,-0.48,0.065],[0.2,-0.4,0.045],[-0.5,0.22,0.08],[-0.72,0.02,0.05]].map(([u,v,r])=>({u,v,r,t:'rim',hu:[35,40,48,58],rim:[42,82,92,78]})),roi:[['Met center',[35,40,48,58]]]}},
+
+{id:'abscess',g:'Focal liver lesions',n:'Abscess',t:'Pyogenic liver abscess',cam:'right',m:{op:0.42},
+s:'A pus collection, from biliary infection, from appendicitis or diverticulitis via the portal vein, or from the blood. Amebic abscess is a separate type.',
+a:'A bunch of grapes: small pockets of pus cluster and merge into one cavity.',
+us:'Complex fluid with debris and an irregular wall; early on it can look solid.',
+ct:'Cluster of rim-enhancing fluid pockets; "double target": fluid center, enhancing rim, outer ring of edema. Some contain gas.',
+mr:'Pus restricts diffusion strongly (bright on DWI, dark on ADC); rim enhancement with surrounding edema.',
+sign:'Cluster sign and double target sign.',
+pearl:'Amebic abscess is usually single, peripheral, in the right lobe near the diaphragm. Gas-forming pyogenic abscess in a diabetic: think Klebsiella.',
+lab:'Dark fluid pockets with bright rims, wrapped in a faint darker halo of edema.',
+c:{les:[{u:-0.58,v:0.05,r:0.1,t:'abs'}],roi:[['Pus',[15,15,18,18]],['Rim',[40,110,125,115]]]}},
+
+{id:'pvt',g:'Vascular',n:'Portal vein clot',t:'Portal vein thrombosis',cam:'hilum',m:{pvClot:1,op:0.55},
+s:'Clot in the portal vein, from cirrhosis (slow flow), clotting disorders, pancreatitis, infection or tumor invasion.',
+a:'A blocked on-ramp: traffic detours through small side roads that knit together around the block (cavernous transformation).',
+us:'Echogenic material in the vein with no Doppler flow; a fresh clot can widen the vein.',
+ct:'Filling defect in the portal vein on the portal venous phase; the liver it feeds may brighten in a wedge during the arterial phase (transient hepatic attenuation difference).',
+mr:'Filling defect on contrast-enhanced MR venography; a bland clot does not enhance.',
+sign:'Tumor or bland? Tumor thrombus widens the vein, enhances in the arterial phase and shows threads-and-streaks vessels.',
+pearl:'Long-standing occlusion leads to cavernous transformation: a web of collaterals at the porta hepatis takes the vein\'s place.',
+lab:'In the portal venous phase the portal vein should be bright; here it stays dark, a filling defect.',
+c:{pv:[45,50,50,50],roi:[['Portal vein',[45,50,50,50]]]}},
+
+{id:'budd-chiari',g:'Vascular',n:'Budd-Chiari',t:'Budd-Chiari syndrome',cam:'back',m:{mot:0.5,cau:1.6,hvClot:1,asc:1,op:0.62},
+s:'Blocked outflow: clot or a web in the hepatic veins or the IVC above them. Linked to myeloproliferative disorders, pregnancy and oral contraceptives.',
+a:'A sink with clogged drains: blood cannot leave, so the liver swells from the outside in. The caudate has its own private drains into the IVC, so it keeps working and grows.',
+us:'Hepatic veins missing, narrowed, or with absent or reversed flow; comma-shaped collaterals inside the liver; ascites.',
+ct:'Acute: big liver with mottled enhancement, center bright and periphery dark, flipping on delayed. Chronic: caudate hypertrophy and large regenerative nodules.',
+mr:'Hepatic veins fail to fill; same mottled pattern; regenerative nodules are bright on T1.',
+sign:'Flip-flop enhancement and caudate hypertrophy.',
+pearl:'Large regenerative nodules enhance in the arterial phase and can mimic HCC, but they usually do not wash out.',
+lab:'Patchy dark periphery around a brighter center early, then the pattern flips on delayed.',
+c:{mot:1,cau:1,asc:1,roi:[['Center',[58,85,123,85]],['Periphery',[52,40,87,107]]]}},
+
+{id:'stones',g:'Gallbladder',n:'Gallstones',t:'Cholelithiasis (gallstones)',cam:'gb',m:{stones:1,gbOp:0.42,op:0.7},
+s:'Cholesterol or pigment stones in the gallbladder. Very common; most never cause symptoms.',
+a:'Pebbles in a pouch: they roll to the lowest point when the patient turns, and cast a shadow like a rock in a flashlight beam.',
+us:'Bright focus with a clean shadow behind it that moves with position; a gallbladder packed with stones gives the wall-echo-shadow (WES) sign.',
+ct:'Misses about a quarter of stones, since many match the density of bile. Calcified stones are obvious; gas inside one makes a "Mercedes-Benz" sign.',
+mr:'Dark filling defects in bright bile on T2 and MRCP.',
+sign:'Mobile, shadowing, dependent echogenic focus.',
+pearl:'A bright spot that does not move or shadow is a polyp; layering echoes without a shadow are sludge.',
+lab:'Calcified stones are bright and sit in the back of the gallbladder; noncalcified stones would be invisible here.',
+c:{gb:{stones:1},roi:[['Bile',[8,8,8,8]],['Stone',[420,420,420,420]]]}},
+
+{id:'cholecystitis',g:'Gallbladder',n:'Cholecystitis',t:'Acute cholecystitis',cam:'gb',m:{gbDist:1.3,gbWall:1,gbFluid:1,neckStone:1,gbOp:0.5,op:0.7},
+s:'Inflamed gallbladder, usually from a stone stuck in the neck or cystic duct. Acalculous cholecystitis occurs in critically ill patients.',
+a:'A balloon tied off at the neck: bile cannot leave, pressure and inflammation build, and the wall swells.',
+us:'First-line test: stone (often stuck in the neck), positive sonographic Murphy sign, wall over 3 mm, fluid around the gallbladder, distension.',
+ct:'Distended gallbladder, thick enhancing wall, stranding and fluid in the fat around it, and a brief blush of the adjacent liver in the arterial phase.',
+mr:'HIDA scan: no gallbladder filling by 60 minutes (or 30 minutes after morphine) means the cystic duct is blocked. MRCP shows the stone in the neck.',
+sign:'Stone plus positive sonographic Murphy sign.',
+pearl:'Look for complications: gangrene (irregular wall, membranes, patchy wall enhancement), emphysematous (gas in the wall, often diabetics), perforation.',
+lab:'Thick bright wall, fluid and stranding around it, and a blush of the neighboring liver in the arterial phase.',
+c:{gb:{s:1.3,wall:'thick',fluid:1,blush:1,neck:1},roi:[['GB wall',[40,115,125,105]]]}},
+
+{id:'cbd-stone',g:'Bile ducts',n:'CBD stone',t:'Choledocholithiasis (bile duct stone)',cam:'hilum',m:{ductR:2.2,ihR:2.4,op:0.4},
+s:'A stone in the common bile duct, usually passed down from the gallbladder. Causes obstructive jaundice, cholangitis or pancreatitis.',
+a:'A cork in a drainpipe: everything above backs up and widens, the pipe below stays narrow.',
+us:'Duct over 6 mm (allow more with age or after cholecystectomy); the distal stone is often hidden by bowel gas.',
+ct:'Dilated ducts; the stone may show as a target, or as a crescent of bile beside a soft-tissue density.',
+mr:'MRCP: dark filling defect in bright bile, often with a meniscus of fluid below it. ERCP confirms and removes it.',
+sign:'"Too many tubes" on ultrasound (dilated ducts beside portal veins); meniscus sign on MRCP.',
+pearl:'Mirizzi syndrome: a stone in the gallbladder neck or cystic duct squeezes the common hepatic duct from outside.',
+lab:'Dark branching tubes beside the portal veins are dilated bile ducts; the stone itself sits lower, in the distal duct.',
+c:{duct:'dil',roi:[['Duct',[8,8,8,8]]]}},
+
+{id:'klatskin',g:'Bile ducts',n:'Klatskin tumor',t:'Hilar cholangiocarcinoma (Klatskin tumor)',cam:'hilum',m:{ihR:2.4,op:0.4},
+s:'Bile duct cancer where the right and left hepatic ducts join. Risk factors: PSC, liver flukes, choledochal cysts.',
+a:'A knot where two rivers meet: everything upstream floods, while the riverbed downstream stays normal.',
+us:'Dilated ducts inside the liver that fail to join at the hilum; normal common bile duct; often a subtle hilar mass.',
+ct:'Infiltrating hilar mass, often easiest to see on delayed images; ducts dilated above it; a lobe may shrink if its portal vein is encased.',
+mr:'MRCP maps how far it reaches up the ducts (Bismuth–Corlette types I–IV), which decides resectability. Delayed enhancement from fibrous stroma.',
+sign:'Right and left ducts that never meet, above a normal-caliber CBD.',
+pearl:'Fibrous tumors enhance late, so always check delayed images when ducts are dilated and no stone is seen.',
+lab:'The hilar mass is hard to see early and brightest on delayed, the signature of a fibrous tumor.',
+c:{duct:'dil',les:[{u:-0.27,v:-0.06,r:0.085,t:'solid',irr:1,hu:[45,65,85,112]}],roi:[['Mass',[45,65,85,112]]]}},
+
+{id:'psc',g:'Bile ducts',n:'PSC',t:'Primary sclerosing cholangitis (PSC)',cam:'hilum',m:{bead:1,cau:1.3,nod:0.02,op:0.4},
+s:'Chronic inflammation and scarring of bile ducts inside and outside the liver. About 70% of patients have inflammatory bowel disease, mostly ulcerative colitis.',
+a:'A garden hose pinched in many places: short tight spots alternate with bulges, like a string of beads.',
+us:'Thickened, irregular duct walls; often unremarkable early.',
+ct:'Patchy duct dilation without one single blockage; later a lobulated liver with a large caudate and shrunken periphery.',
+mr:'MRCP is the first test: many short strictures with beading, and a "pruned tree" of sparse peripheral ducts.',
+sign:'Beaded ducts.',
+pearl:'Lifetime cholangiocarcinoma risk is about 10–20%, so a new dominant stricture needs work-up. IgG4 cholangitis mimics PSC with longer, smoother strictures.',
+lab:'The ducts look like dashed lines: small dilated pockets between tight strictures.',
+c:{duct:'bead',cau:1}},
+
+{id:'double-duct',g:'Bile ducts',n:'Double duct',t:'Pancreatic head mass (double duct sign)',cam:'panc',m:{ductR:2.2,ihR:2,pdR:2.8,pancOp:0.45,gbDist:1.25,op:0.6},
+s:'A mass in the pancreatic head, usually adenocarcinoma, sometimes an ampullary tumor, blocks both the common bile duct and the pancreatic duct.',
+a:'Two pipes sharing one outlet: plug the outlet and both back up.',
+us:'Dilated CBD and pancreatic duct (over 3 mm), a dark head mass, and a large non-tender gallbladder (Courvoisier sign).',
+ct:'Pancreatic-protocol CT: low-density mass best seen in the late arterial (pancreatic) phase, abrupt duct cut-off, atrophy of the gland upstream.',
+mr:'MRCP shows both ducts stopping at the head; the mass is dark on fat-suppressed T1.',
+sign:'Double duct sign.',
+pearl:'Resectability depends on vessels: tumor touching 180° or less of the SMA is abutment, more than 180° is encasement. About 1 in 10 tumors match the gland\'s density, so trust the duct cut-off.',
+lab:'At liver level you see the fallout, dilated ducts and a big gallbladder; the mass itself sits lower, in the pancreatic head.',
+c:{duct:'dil',gb:{s:1.3},roi:[['Duct',[8,8,8,8]]]}}
+];
+
+const NUMS=[['6 mm','Common bile duct','Add about 1 mm per decade after 60; up to about 10 mm after cholecystectomy'],['3 mm','Gallbladder wall','Fasting, distended, measured on the anterior wall'],['13 mm','Main portal vein','Larger suggests portal hypertension'],['16 cm','Liver span','Midclavicular line on ultrasound'],['13 cm','Spleen length','Longest axis'],['3 mm','Pancreatic duct','In the head; a little larger with age']];
+$('#six').innerHTML=NUMS.map(([b,s,m])=>`<div class="num"><b>${b}</b><span>${s}</span><small>${m}</small></div>`).join('');
+
+const G=['Normal','Diffuse liver','Focal liver lesions','Vascular','Gallbladder','Bile ducts'];
+$('#pick').innerHTML=G.map(g=>`<div class="grp"><b>${g}</b>${P.filter(p=>p.g===g).map(p=>`<button class="chip" id="c-${p.id}" data-id="${p.id}" aria-pressed="false">${p.n}</button>`).join('')}</div>`).join('');
+
+const PH=[['Unenhanced','No contrast'],['Arterial','About 35 s'],['Portal venous','About 70 s'],['Delayed','3–5 min']];
+$('#phases').innerHTML=PH.map(([a,b],i)=>`<figure><canvas id="ct${i}" role="img" aria-label="${a} phase, schematic CT slice"></canvas><figcaption><b>${a}</b>${b}<span class="roi" id="roi${i}"></span></figcaption></figure>`).join('');
+
+/* ---------- schematic CT slice ---------- */
+const LV=[[-0.86,-0.05],[-0.82,-0.38],[-0.62,-0.6],[-0.3,-0.67],[0,-0.61],[0.22,-0.51],[0.42,-0.39],[0.44,-0.31],[0.2,-0.27],[0,-0.2],[-0.08,0],[-0.12,0.18],[-0.28,0.36],[-0.55,0.42],[-0.78,0.25]];
+const DL=[[[-0.3,-0.05],[-0.5,-0.18],[-0.7,-0.3]],[[-0.3,-0.05],[-0.55,0.04],[-0.74,0.1]],[[-0.3,-0.05],[-0.43,0.19],[-0.56,0.3]],[[-0.3,-0.05],[-0.12,-0.24],[0.04,-0.42]],[[-0.12,-0.24],[0.12,-0.33],[0.3,-0.36]]];
+const MOT=[[-0.78,-0.2,0.13],[-0.7,0.15,0.13],[-0.55,-0.52,0.12],[-0.25,-0.6,0.11],[0.05,-0.52,0.1],[0.3,-0.37,0.08],[-0.58,0.33,0.11],[-0.8,0.02,0.1],[-0.45,-0.36,0.08]];
+function slice(cv,ph,c){
+ const w=cv.clientWidth||200,h=Math.round(w*0.74),d=Math.min(window.devicePixelRatio||1,2);
+ cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.height=h+'px';
+ const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);
+ const k=Math.min(w/2.04,h/1.42),cx=w/2,cy=h/2+k*0.02,X=u=>cx+u*k,Y=v=>cy+v*k,TAU=Math.PI*2;
+ const g=(hu,a=1)=>{const v=Math.round(Math.max(0,Math.min(1,(hu+150)/400))*255);return `rgba(${v},${v},${v},${a})`;};
+ const E=(u,v,rx,ry,hu,r=0)=>{x.beginPath();x.ellipse(X(u),Y(v),Math.max(0.1,rx*k),Math.max(0.1,ry*k),r,0,TAU);x.fillStyle=g(hu);x.fill();};
+ const D=(u,v,r,hu)=>E(u,v,r,r,hu);
+ const soft=(u,v,r,hu,a)=>{const gr=x.createRadialGradient(X(u),Y(v),0,X(u),Y(v),r*k);gr.addColorStop(0,g(hu,a));gr.addColorStop(1,g(hu,0));x.fillStyle=gr;x.beginPath();x.arc(X(u),Y(v),r*k,0,TAU);x.fill();};
+ const line=(q,wd,hu)=>{x.beginPath();x.moveTo(X(q[0][0]),Y(q[0][1]));for(let i=1;i<q.length;i++)x.lineTo(X(q[i][0]),Y(q[i][1]));x.lineWidth=wd*k;x.strokeStyle=g(hu);x.lineCap='round';x.lineJoin='round';x.stroke();};
+ const LH=c.liver||HU.liver,lh=LH[ph],sp=c.spleen||1;
+ x.fillStyle='#000';x.fillRect(0,0,w,h);
+ E(0,0.02,0.98,0.66,-100);E(0,0.02,0.92,0.6,55);E(0,0.02,0.88,0.56,-92);
+ E(-0.2,0.5,0.15,0.09,55);E(0.2,0.5,0.15,0.09,55);
+ D(0,0.4,0.12,650);D(0,0.4,0.095,230);
+ x.beginPath();x.moveTo(X(-0.05),Y(0.5));x.lineTo(X(0.05),Y(0.5));x.lineTo(X(0.025),Y(0.62));x.lineTo(X(-0.025),Y(0.62));x.closePath();x.fillStyle=g(600);x.fill();
+ let pts=LV.map(p=>p.slice());
+ if(c.cir)pts=pts.map(([u,v])=>[u<-0.3?-0.3+(u+0.3)*0.86:u,v]);
+ if(c.cau)pts=pts.map(([u,v])=>(u>-0.2&&u<0&&v>-0.1&&v<0.25)?[u+0.09,v]:[u,v]);
+ if(c.cir){const q=[];for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length],nx=b[1]-a[1],ny=a[0]-b[0],L=Math.hypot(nx,ny)||1;for(let j=0;j<4;j++){const t=j/4,o=j%2?0.022:-0.004;q.push([a[0]+(b[0]-a[0])*t+nx/L*o,a[1]+(b[1]-a[1])*t+ny/L*o]);}}pts=q;}
+ const path=sc=>{const q=pts.map(([u,v])=>[-0.35+(u+0.35)*sc,-0.12+(v+0.12)*sc]),P2=new Path2D(),n=q.length,m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];let s=m(q[n-1],q[0]);P2.moveTo(X(s[0]),Y(s[1]));for(let i=0;i<n;i++){const p=q[i],r=m(p,q[(i+1)%n]);P2.quadraticCurveTo(X(p[0]),Y(p[1]),X(r[0]),Y(r[1]));}P2.closePath();return P2;};
+ const lp=path(1);
+ if(c.asc){x.fillStyle=g(8);x.fill(path(1.1));E(0.64,0.2,0.16*sp+0.05,0.25*sp+0.05,8,0.5);}
+ x.fillStyle=g(lh);x.fill(lp);
+ x.save();x.clip(lp);
+ if(c.mot){const dp=[-6,-35,-28,12][ph],dc=[0,10,8,-10][ph];MOT.forEach(([u,v,r])=>soft(u,v,r,lh+dp,0.95));soft(-0.22,0.05,0.3,lh+dc,0.9);}
+ const gb=c.gb||{};
+ if(gb.blush&&ph===1)soft(-0.38,-0.42,0.32,lh+40,0.85);
+ if(c.collar){DL.forEach(q=>line(q,0.06,22));E(-0.28,0.02,0.1,0.08,22);}
+ const pv=c.pv||HU.pv;
+ DL.forEach(q=>line(q.map(([u,v])=>[u+0.018,v+0.018]),0.022,pv[ph]));
+ E(-0.28,0.02,0.07,0.05,pv[ph]);
+ D(-0.2,-0.03,0.014,HU.aorta[ph]);
+ if(c.duct==='dil'){DL.forEach(q=>line(q.map(([u,v])=>[u-0.02,v-0.02]),0.036,8));D(-0.33,-0.07,0.036,8);}
+ else if(c.duct==='bead'){DL.forEach(q=>{let n=0;for(let i=0;i<q.length-1;i++){const a=q[i],b=q[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),s=Math.ceil(L/0.022);for(let j=0;j<s;j++,n++){const t=j/s;D(a[0]-0.02+(b[0]-a[0])*t,a[1]-0.02+(b[1]-a[1])*t,n%4<1?0.024:0.008,8);}}});}
+ else D(-0.33,-0.07,0.014,8);
+ (c.les||[]).forEach(L=>{const {u,v,r}=L;
+  if(L.t==='solid'){if(L.irr){x.beginPath();for(let i=0;i<=16;i++){const a=i/16*TAU,rr=r*(1+0.18*Math.sin(i*2.7)),px=X(u+Math.cos(a)*rr),py=Y(v+Math.sin(a)*rr);if(i)x.lineTo(px,py);else x.moveTo(px,py);}x.fillStyle=g(L.hu[ph]);x.fill();}else D(u,v,r,L.hu[ph]);}
+  else if(L.t==='cap'){D(u,v,r+0.014,L.cap[ph]);D(u,v,r,L.hu[ph]);}
+  else if(L.t==='rim'){D(u,v,r,L.rim[ph]);D(u,v,r*0.66,L.hu[ph]);}
+  else if(L.t==='scar'){D(u,v,r,L.hu[ph]);x.strokeStyle=g(L.scar[ph]);x.lineWidth=k*0.014;x.lineCap='round';for(let i=0;i<6;i++){const a=i/6*TAU+0.3;x.beginPath();x.moveTo(X(u),Y(v));x.lineTo(X(u+Math.cos(a)*r*0.62),Y(v+Math.sin(a)*r*0.62));x.stroke();}D(u,v,r*0.2,L.scar[ph]);}
+  else if(L.t==='hem'){const f=[0,0.25,0.6,1][ph],bp=BP[ph];D(u,v,r,40);if(f>=1)D(u,v,r,bp);else if(f>0){x.save();x.beginPath();x.arc(X(u),Y(v),r*k,0,TAU);x.clip();for(let i=0;i<8;i++){const a=i/8*TAU+0.4,rr=r*(0.9-0.4*f);D(u+Math.cos(a)*rr,v+Math.sin(a)*rr,r*(0.13+0.34*f)*(i%2?0.8:1),bp);}x.restore();}}
+  else if(L.t==='abs'){const O=[[0,0,1],[0.085,0.05,0.72],[-0.06,0.08,0.66],[0.04,-0.085,0.6]];O.forEach(([a,b,s])=>D(u+a,v+b,r*s*1.35,[50,58,85,80][ph]));O.forEach(([a,b,s])=>D(u+a,v+b,r*s,[40,110,125,115][ph]));O.forEach(([a,b,s])=>D(u+a,v+b,r*s*0.66,[15,15,18,18][ph]));}
+ });
+ x.restore();
+ const gs=gb.s||1,gu=-0.38,gv=-0.42,rx=0.08*gs,ry=0.115*gs,ro=0.35;
+ if(gb.fluid){E(gu,gv,rx+0.06,ry+0.06,10,ro);x.strokeStyle=g(-20);x.lineWidth=Math.max(1,k*0.006);for(let i=0;i<7;i++){const a=-2.6+i*0.35;x.beginPath();x.moveTo(X(gu+Math.cos(a)*(rx+0.06)),Y(gv+Math.sin(a)*(ry+0.06)));x.lineTo(X(gu+Math.cos(a)*(rx+0.14)),Y(gv+Math.sin(a)*(ry+0.13)));x.stroke();}}
+ if(gb.wall==='thick')E(gu,gv,rx+0.032,ry+0.032,[40,115,125,105][ph],ro);
+ else if(gb.wall==='edema'){E(gu,gv,rx+0.04,ry+0.04,HU.gbw[ph],ro);E(gu,gv,rx+0.026,ry+0.026,18,ro);E(gu,gv,rx+0.01,ry+0.01,HU.gbw[ph],ro);}
+ else E(gu,gv,rx+0.01,ry+0.01,HU.gbw[ph],ro);
+ E(gu,gv,rx,ry,8,ro);
+ if(gb.stones)[[0.015,0.6],[-0.03,0.45],[0.04,0.36]].forEach(([a,b])=>D(gu+a,gv+ry*b,0.026,420));
+ if(gb.neck)D(gu+0.03,gv+ry*0.68,0.03,320);
+ E(-0.14,0.22,0.085,0.06,HU.ivc[ph]);D(0.1,0.27,0.062,HU.aorta[ph]);
+ E(0.64,0.2,0.16*sp,0.25*sp,HU.spleen[ph],0.5);
+ E(0.5,-0.1,0.19,0.14,45,-0.3);E(0.5,-0.1,0.16,0.115,15,-0.3);E(0.5,-0.17,0.12,0.05,-1000,-0.3);
+ x.fillStyle='#8a8a8a';x.font='600 13px Archivo,system-ui,sans-serif';x.textBaseline='top';x.fillText('R',8,8);x.textAlign='right';x.fillText('L',w-8,8);x.textAlign='left';
+}
+let cur=P[0];
+function drawLab(){const c=cur.c||{},L=c.liver||HU.liver,r=[['Liver',L],...(c.roi||[])];for(let i=0;i<4;i++){slice($('#ct'+i),i,c);$('#roi'+i).textContent=r.map(([n,a])=>n+' '+a[i]).join(' · ')+' HU';}}
+const roLab=new ResizeObserver(drawLab);roLab.observe($('#phases'));
+
+/* ---------- card ---------- */
+const ROWS=[['Think of it as','a'],['Ultrasound','us'],['CT','ct'],['MRI · nuclear medicine','mr'],['Classic sign','sign'],['Pearl or pitfall','pearl']];
+function card(p){$('#gn').textContent=p.g==='Normal'?'Start here':p.g;$('#nm').textContent=p.t;$('#sm').textContent=p.s;$('#dl').innerHTML=ROWS.map(([k,f])=>`<div class="row${f==='sign'?' hi':''}"><dt>${k}</dt><dd>${p[f]}</dd></div>`).join('');$('#labnote').textContent=p.lab;document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===p.id)));}
+
+/* ---------- 3D ---------- */
+let segOn=true,labOn=true,opv=0.62,build=()=>{},fly=()=>{},home=()=>{};
+function init3d(){
+ const T=THREE,view=$('#view'),cv=$('#gl');
+ const R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+ R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));R.setClearColor(0x000000,0);
+ const S=new T.Scene(),C=new T.PerspectiveCamera(38,1,0.1,100);
+ C.position.set(0.6,0.9,8.2);
+ const O=new T.OrbitControls(C,cv);O.target.set(-0.2,0.1,0);O.enableDamping=true;O.dampingFactor=0.08;O.minDistance=2.5;O.maxDistance=16;
+ S.add(new T.HemisphereLight(0xfff3e8,0x1c2328,0.9));
+ const L1=new T.DirectionalLight(0xffffff,0.85);L1.position.set(-3,5,6);S.add(L1);
+ const L2=new T.DirectionalLight(0xa8b8ff,0.35);L2.position.set(4,-3,-5);S.add(L2);
+ const dyn=new T.Group();S.add(dyn);
+ const PVc='#6f63c9',HAc='#d2453c',HVc='#3f6fc0',BDc='#8fbf38';
+ const V=a=>new T.Vector3(a[0],a[1],a[2]);
+ const tr=o=>({transparent:true,opacity:o,depthWrite:false});
+ const mat=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:0.48,metalness:0.04},o||{}));
+ const tube=(q,r,c,o)=>{const cu=new T.CatmullRomCurve3(q.map(V));dyn.add(new T.Mesh(new T.TubeGeometry(cu,Math.max(20,q.length*16),r,10,false),mat(c,o)));return cu;};
+ const ball=(p,r,c,o,s)=>{const m=new T.Mesh(new T.SphereGeometry(r,28,18),mat(c,o));m.position.set(p[0],p[1],p[2]);if(s)m.scale.set(s[0],s[1],s[2]);dyn.add(m);return m;};
+ const off=(q,o)=>q.map(p=>[p[0]+o[0],p[1]+o[1],p[2]+o[2]]);
+ const bend=b=>[b[0],[(b[0][0]+b[1][0])/2,(b[0][1]+b[1][1])/2+0.05,(b[0][2]+b[1][2])/2],b[1]];
+ const squig=(a,b,n,amp,s)=>{const q=[];for(let i=0;i<=n;i++){const t=i/n,w=Math.sin(t*Math.PI);q.push([a[0]+(b[0]-a[0])*t+Math.sin(i*1.9+s)*amp*w,a[1]+(b[1]-a[1])*t+Math.cos(i*2.3+s)*amp*0.5*w,a[2]+(b[2]-a[2])*t+Math.cos(i*1.7+s*2)*amp*w]);}return q;};
+ const jag=(p,r,c)=>{const ge=new T.IcosahedronGeometry(r,2),a=ge.attributes.position.array;for(let i=0;i<a.length;i+=3){const f=1+0.2*Math.sin(a[i]*23+a[i+1]*17+a[i+2]*11);a[i]*=f;a[i+1]*=f;a[i+2]*=f;}ge.computeVertexNormals();const m=new T.Mesh(ge,mat(c));m.position.set(p[0],p[1],p[2]);dyn.add(m);};
+ let tags=[],tagEls=[];
+ const tag=(t,p,k)=>tags.push({t,v:V(p),k:k||''});
+ const les=(p,r,c,label,o)=>{ball(p,r,c,Object.assign({emissive:c,emissiveIntensity:0.22},o||{}));if(label)tag(label,[p[0],p[1]+r+0.18,p[2]],'pl');};
+
+ /* liver */
+ const LG=new T.SphereGeometry(1,120,90),B0=LG.attributes.position.array.slice(),CEN=[-0.45,0.62,0];
+ const lmap=(x,y,z)=>{const t=(x+1)/2,th=1.25-0.85*t;return [x*2.05-0.45,0.5+0.3*t+(y>0?y*th:y*th*0.62),z*(1.15-0.5*t)];};
+ const seg=(X,Y,Z)=>{if(Math.hypot(X+0.3,(Z+0.62)*1.3)<0.42&&Y<1.15&&Y>0.15)return 1;const cl=-0.35-0.24*(Z+0.85),sup=Y>0.62;if(X<cl){const a=Math.atan2(Z+0.85,-(X+0.35));return a<0.72?(sup?7:6):(sup?8:5);}if(X<0.15)return sup?4.1:4.2;return (Z-(Y-0.85)*0.6<0)?2:3;};
+ const SC={1:'#d6a548',2:'#4f9e95',3:'#2f7896',4.1:'#b0688f',4.2:'#8a4a86',5:'#c97a45',6:'#a24b3c',7:'#6e9650',8:'#a6a84a'};
+ const SN={1:'I',2:'II',3:'III',4.1:'IVa',4.2:'IVb',5:'V',6:'VI',7:'VII',8:'VIII'};
+ const SL={};{const acc={};for(let i=0;i<B0.length;i+=3){const q=lmap(B0[i],B0[i+1],B0[i+2]),s=seg(q[0],q[1],q[2]),a=acc[s]||(acc[s]=[0,0,0,0]);a[0]+=q[0];a[1]+=q[1];a[2]+=q[2];a[3]++;}for(const s in acc){const a=acc[s];SL[s]=[a[0]/a[3],a[1]/a[3],a[2]/a[3]];}}
+ let liverMesh=null;
+ function liver(cf){
+  const ge=LG.clone(),a=ge.attributes.position.array,n=a.length/3,col=new Float32Array(n*3),bc=new T.Color(cf.lcol),c=new T.Color();
+  for(let i=0;i<n;i++){
+   let [X,Y,Z]=lmap(B0[i*3],B0[i*3+1],B0[i*3+2]);const s=seg(X,Y,Z);
+   if(cf.rs!==1&&X<-0.7){const q=1-(1-cf.rs)*Math.min(1,(-0.7-X)/0.8);X=-0.7+(X+0.7)*q;Y=CEN[1]+(Y-CEN[1])*q;Z*=q;}
+   if(cf.cau!==1){const w=Math.max(0,1-Math.hypot(X+0.3,(Y-0.6)*0.8,Z+0.6)/0.65),w2=w*w*(cf.cau-1);Z-=0.3*w2;X+=0.1*w2;Y-=0.1*w2;}
+   if(cf.ll!==1&&X>0.15)X=0.15+(X-0.15)*cf.ll;
+   if(cf.sc!==1){X=CEN[0]+(X-CEN[0])*cf.sc;Y=CEN[1]+(Y-CEN[1])*cf.sc;Z*=cf.sc;}
+   if(cf.nod){const b=Math.sin(9*X+1)*Math.sin(9*Y+2)*Math.sin(9*Z)+0.55*Math.sin(17*X)*Math.sin(15*Y+1)*Math.sin(16*Z+2),dx=X-CEN[0],dy=Y-CEN[1],L=Math.hypot(dx,dy,Z)||1,f=cf.nod*b/L;X+=dx*f;Y+=dy*f;Z+=Z*f;}
+   a[i*3]=X;a[i*3+1]=Y;a[i*3+2]=Z;
+   if(segOn)c.set(SC[s]);else c.copy(bc);
+   if(cf.mot){const m=0.5+0.5*Math.sin(13*X)*Math.sin(11*Y+2)*Math.sin(12*Z+1),per=Math.min(1,Math.hypot(X+0.35,Y-0.9,Z+0.6)/1.6);c.multiplyScalar(1-cf.mot*m*per);}
+   col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b;
+  }
+  ge.setAttribute('color',new T.BufferAttribute(col,3));ge.computeVertexNormals();
+  const m=new T.Mesh(ge,new T.MeshStandardMaterial({vertexColors:true,roughness:0.62,metalness:0,transparent:true,opacity:opv,depthWrite:opv>0.97}));m.renderOrder=2;return m;
+ }
+
+ /* fixed paths */
+ const HIL=[-0.47,0.33,0.02];
+ const TR={r:[HIL,[-0.9,0.45,0.05],[-1.45,0.55,0.05]],l:[HIL,[0,0.5,0.18],[0.55,0.62,0.25]]};
+ const BR=[[[-1.45,0.55,0.05],[-2,0.95,0.3]],[[-1.45,0.55,0.05],[-1.95,0.3,-0.35]],[[-0.9,0.45,0.05],[-1.15,0.95,0.45]],[[-0.9,0.45,0.05],[-1.1,0.3,0.5]],[[0.55,0.62,0.25],[1.15,0.85,0.05]],[[0.55,0.62,0.25],[0.95,0.72,0.35]],[[0,0.5,0.18],[-0.05,0.95,0.55]]];
+ const HV=[[[-2.05,0.55,-0.25],[-1.3,0.95,-0.55],[-0.48,1.3,-0.82]],[[-0.85,0.25,0.55],[-0.6,0.85,-0.1],[-0.36,1.33,-0.78]],[[1,0.85,0.05],[0.35,1.05,-0.4],[-0.24,1.32,-0.8]]];
+ const CBD=[[-0.6,-0.08,0.06],[-0.72,-0.55,-0.05],[-0.88,-1.05,-0.15],[-1.15,-1.45,-0.08]];
+ const PAN=[[-0.85,-1.38,-0.05],[-0.15,-1.12,0.02],[0.6,-0.98,-0.3],[1.45,-0.62,-0.68],[1.9,-0.35,-0.85]];
+ const PD=[[1.85,-0.37,-0.84],[1.45,-0.62,-0.68],[0.6,-0.98,-0.3],[-0.15,-1.12,0.02],[-0.85,-1.38,-0.05],[-1.15,-1.45,-0.08]];
+ const DUO=[[-0.15,-0.7,0.45],[-0.8,-0.85,0.25],[-1.28,-1.0,0],[-1.32,-1.6,-0.05],[-1.05,-2.0,-0.15],[-0.2,-2.12,-0.3],[0.45,-1.85,-0.35],[0.55,-1.5,-0.3]];
+ const PVO=[0,-0.03,-0.11],HAO=[0.03,0.04,-0.05];
+ const GBN=new T.Vector3(-0.68,0.08,0.28),GBF=new T.Vector3(-0.92,-0.28,1.02);
+ let gN=GBN.clone(),gD=new T.Vector3(0,-1,0),gL=1;
+ const gbAt=(u,dy,dx)=>{const v=gN.clone().addScaledVector(gD,gL*u);v.y+=dy||0;v.x+=dx||0;return v.toArray();};
+ function gbBuild(cf){
+  gN=GBN.clone();gD=GBF.clone().sub(GBN);gL=gD.length()*(0.8+0.2*cf.gbDist);gD.normalize();
+  const q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),gD);
+  const prof=f=>{const a=[];for(let i=0;i<=30;i++){const u=i/30;a.push(new T.Vector2(0.22*cf.gbDist*f*Math.sqrt(Math.max(0,Math.sin(Math.PI*Math.pow(u,1.6)))),u*gL));}return a;};
+  const mk=(f,c,o)=>{const m=new T.Mesh(new T.LatheGeometry(prof(f),40),mat(c,o));m.quaternion.copy(q);m.position.copy(gN);dyn.add(m);};
+  mk(1,'#5d8e36',cf.gbOp<1?tr(cf.gbOp):null);
+  if(cf.gbWall)mk(1.34,'#ead9a4',tr(0.3));
+  if(cf.gbFluid)mk(1.8,'#88c3e2',tr(0.15));
+  if(cf.stones)[[0.62,0.07],[0.72,-0.06],[0.8,0.04],[0.68,0],[0.86,-0.02]].forEach(([u,o],i)=>{const v=gN.clone().addScaledVector(gD,gL*u);ball([v.x+o,v.y-0.08*cf.gbDist,v.z+o*0.5],0.06+0.012*(i%2),'#e3c56c');});
+  if(cf.neckStone)ball(gbAt(0.13),0.075,'#e3c56c');
+  tube([gN.toArray(),[-0.64,-0.02,0.18],[-0.6,-0.08,0.06]],0.025*cf.ductR,BDc);
+ }
+ function ducts(cf){
+  const I=cf.ihR,Rr=cf.ductR;
+  [[TR.r,0.04*I],[TR.l,0.04*I],[[HIL,[-0.55,0.1,0.06],[-0.6,-0.08,0.06]],0.042*Rr],[CBD,0.045*Rr],...BR.map(b=>[bend(b),0.022*I])].forEach(([q,r])=>{
+   if(cf.bead){const cu=tube(q,0.024,BDc),n=Math.max(2,Math.floor(cu.getLength()/0.09));for(let i=0;i<=n;i+=2)ball(cu.getPointAt(i/n).toArray(),0.05,BDc);}else tube(q,r,BDc);
+  });
+  tube(PD,0.025*cf.pdR,BDc);
+ }
+ const ascites=()=>{ball([-0.35,-0.35,0.2],1,'#7fb7d8',tr(0.1),[2.75,1.7,1.65]);tag('Ascites',[-2.3,-1.1,0.8],'pl');};
+ const cirTags=()=>{tag('Nodular surface',[-2.05,1.35,0.6],'pl');tag('Enlarged caudate',[-0.15,0.5,-1.1],'pl');tag('Splenomegaly',[2.6,1.45,-0.9],'pl');};
+ const FX={
+  steatosis(){ball([-0.72,0.3,0.42],0.2,'#9b3a2f');tag('Pale, enlarged fatty liver',[-1.9,1.65,0.5],'pl');tag('Focal fat sparing',[-0.72,0.6,0.75],'pl');},
+  hepatitis(){[TR.r,TR.l].forEach(q=>tube(off(q,PVO),0.13,'#e6eefa',tr(0.25)));BR.forEach(b=>tube(off(bend(b),PVO),0.09,'#e6eefa',tr(0.25)));tag('Periportal edema',[-1.5,0.8,0.35],'pl');tag('Thick gallbladder wall',gbAt(1.05,-0.25),'pl');tag('Swollen liver',[-1.95,1.7,0.5],'pl');},
+  cirrhosis(){ascites();tube([[0,0.5,0.2],[0.12,0.3,0.95],[0.16,-0.5,1.22],[0.06,-1.6,1.28]],0.045,PVc);tube(squig([0.55,-0.95,-0.55],[0.7,1.05,-0.75],14,0.07,1),0.045,PVc);cirTags();tag('Recanalized paraumbilical vein',[0.25,-0.9,1.3],'pl');tag('Varices',[0.9,0.2,-0.7],'pl');},
+  iron(){tag('Iron-dark liver',[-1.9,1.6,0.5],'pl');tag('Spleen spared: genetic type',[2.5,1.15,-0.9],'pl');},
+  cyst(){les([-1.2,1.05,0.15],0.28,'#a8d8f0','Simple cyst · seg VIII');},
+  hemangioma(){const c=[-1.85,0.45,-0.3],r=0.34;les(c,r,'#5a1838','Hemangioma · seg VI');for(let i=0;i<10;i++){const a=i/10*Math.PI*2;ball([c[0]+Math.cos(a)*r*0.92,c[1]+Math.sin(a)*r*0.92,c[2]+(i%2?0.12:-0.12)],0.08,'#e0507e',{emissive:'#3a0a1a'});}},
+  fnh(){const c=[-0.15,0.82,0.42];les(c,0.3,'#e3926e','FNH · central scar',tr(0.55));for(let i=0;i<6;i++){const a=i/6*Math.PI*2,m=new T.Mesh(new T.CylinderGeometry(0.02,0.02,0.26,6),mat('#fff5e8'));m.position.set(c[0]+Math.cos(a)*0.13,c[1]+Math.sin(a)*0.13,c[2]);m.rotation.z=a-Math.PI/2;dyn.add(m);}ball(c,0.06,'#fff5e8');},
+  adenoma(){const c=[-1.05,0.35,0.45];les(c,0.32,'#d9b675','Adenoma with bleed',tr(0.7));ball([c[0]+0.08,c[1]-0.05,c[2]+0.05],0.14,'#6e1410');},
+  hcc(){const c=[-1.15,1.0,0];les(c,0.38,'#f08a3c','HCC · seg VIII');ball(c,0.43,'#ffd9a8',tr(0.3));cirTags();},
+  mets(){[[-1.6,0.9,0.2,0.22],[-0.9,0.62,0.5,0.16],[-2.0,0.4,-0.2,0.2],[0.6,0.75,0.2,0.14],[-0.3,1.05,-0.1,0.18],[-1.3,0.3,-0.4,0.13]].forEach(([a,b,c,r],i)=>les([a,b,c],r,'#efe6d2',i?null:'Metastases'));},
+  abscess(){const c=[-1.6,0.55,-0.1];[[0,0,0,0.2],[0.2,0.1,0.05,0.15],[-0.12,0.18,0.1,0.14],[0.08,-0.18,0.1,0.13],[-0.15,-0.1,-0.12,0.12]].forEach(([a,b,z,r],i)=>les([c[0]+a,c[1]+b,c[2]+z],r,'#c9bf4e',i?null:'Abscess · cluster sign'));},
+  pvt(){for(let i=0;i<6;i++){const a=i/6*Math.PI*2;tube(squig([-0.05+Math.cos(a)*0.12,-0.95,-0.45+Math.sin(a)*0.12],[-0.45+Math.cos(a)*0.1,0.2,-0.12+Math.sin(a)*0.1],10,0.05,i),0.02,PVc);}tag('Bland thrombus',[0.15,-0.75,-0.1],'pl');tag('Cavernous transformation',[-0.85,-0.3,0.1],'pl');},
+  'budd-chiari'(){tag('Thrombosed hepatic veins',[-0.6,1.4,-0.5],'pl');tag('Enlarged caudate',[-0.15,0.5,-1.1],'pl');tag('Mottled liver',[-2.0,1.3,0.5],'pl');ascites();},
+  stones(){tag('Gallstones',gbAt(0.75,-0.3),'pl');},
+  cholecystitis(){tag('Stone stuck in neck',gbAt(0.1,0.3,0.45),'pl');tag('Thick wall',gbAt(0.62,0,-0.62),'pl');tag('Pericholecystic fluid',gbAt(1.05,-0.5,0.1),'pl');},
+  'cbd-stone'(){ball([-0.86,-1.02,-0.15],0.1,'#e7c86c');tag('Stone in distal CBD',[-0.45,-1.2,0.15],'pl');tag('Dilated ducts upstream',[-1.5,0.8,0.35],'pl');},
+  klatskin(){jag(HIL,0.19,'#d6d0c2');tag('Tumor at the duct confluence',[-0.4,0.65,0.3],'pl');tag('Dilated intrahepatic ducts',[-1.6,0.85,0.4],'pl');tag('Normal-size CBD',[-0.45,-0.6,0.1],'pl');},
+  psc(){tag('Beaded intrahepatic ducts',[-1.6,0.85,0.4],'pl');tag('Beaded CBD',[-0.45,-0.6,0.1],'pl');},
+  'double-duct'(){ball([-0.84,-1.4,0.04],0.21,'#cfc9bd');tag('Pancreatic head mass',[-0.75,-1.75,0.35],'pl');tag('Dilated CBD',[-0.45,-0.55,0.15],'pl');tag('Dilated pancreatic duct',[0.75,-0.75,0],'pl');tag('Courvoisier gallbladder',gbAt(1.05,-0.3),'pl');}
+ };
+ const DEF={nod:0,rs:1,cau:1,ll:1,sc:1,lcol:'#9b3a2f',mot:0,spleen:1,scol:'#7a3b5c',gbDist:1,gbWall:0,gbFluid:0,gbOp:1,stones:0,neckStone:0,ductR:1,ihR:1,bead:0,pdR:1,pancOp:1,pvClot:0,hvClot:0,asc:0};
+ const dispose=gr=>{gr.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});while(gr.children.length)gr.remove(gr.children[0]);};
+ build=()=>{
+  dispose(dyn);tags=[];
+  const p=cur,cf=Object.assign({},DEF,p.m||{}),dim=p.id==='normal'?'':'dim',s=cf.spleen;
+  liverMesh=liver(cf);dyn.add(liverMesh);
+  ball([2.45+0.15*(s-1),0.3-0.3*(s-1),-0.95],1,cf.scol,null,[0.42*s,0.75*s,0.32*s]).rotation.z=-0.35;
+  tube([[-0.35,-2.4,-0.92],[-0.36,0,-0.9],[-0.35,1.4,-0.86],[-0.33,2.3,-0.8]],0.16,HVc);
+  tube([[0.28,2.3,-1.2],[0.26,0,-1.12],[0.25,-2.4,-1.05]],0.15,'#c43b33');
+  HV.forEach(q=>tube(q,0.075,cf.hvClot?'#55555a':HVc));
+  tube([[0.1,-2.5,-0.15],[0.05,-1.9,-0.3],[0,-1.15,-0.5]],0.1,PVc);
+  tube([[2.25,0.1,-0.9],[1.5,-0.55,-0.85],[0.7,-1.0,-0.62],[0,-1.15,-0.5]],0.085,PVc);
+  tube([[0,-1.15,-0.5],[-0.25,-0.5,-0.3],[-0.45,0.26,-0.12]],0.12,cf.pvClot?'#dcd3c4':PVc);
+  [TR.r,TR.l].forEach(q=>tube(off(q,PVO),0.075,PVc));BR.forEach(b=>tube(off(bend(b),PVO),0.045,PVc));
+  tube([[0.25,-0.55,-1.05],[0.2,-0.6,-0.75],[-0.05,-0.6,-0.5],[-0.3,-0.45,-0.3],[-0.42,0,-0.06],[-0.44,0.37,0.02]],0.035,HAc);
+  tube([[0.2,-0.6,-0.75],[0.7,-0.75,-0.8],[1.2,-0.5,-0.9],[1.7,-0.4,-0.8],[2.2,0.05,-0.85]],0.03,HAc);
+  [TR.r,TR.l].forEach(q=>tube(off(q,HAO),0.026,HAc));BR.forEach(b=>tube(off(bend(b),HAO),0.017,HAc));
+  const po=cf.pancOp<1?tr(cf.pancOp):null;
+  tube(PAN,0.13,'#d8a467',po);ball([-0.88,-1.42,-0.1],1,'#d8a467',po,[0.27,0.3,0.25]);
+  tube(DUO,0.13,'#c78a86');
+  ducts(cf);gbBuild(cf);
+  [['Liver',[-1.95,1.6,0.45]],['Gallbladder',gbAt(1,0.05,-0.5)],['Common bile duct',[-1.1,-0.9,0]],['Portal vein',[0.12,-0.4,-0.2]],['IVC',[-0.35,2.15,-0.82]],['Aorta',[0.28,-2.25,-1.05]],['Hepatic veins',[0.35,1.38,-0.5]],['Hepatic artery',[0.85,-0.55,-0.8]],['Pancreas',[0.75,-1.08,-0.15]],['Duodenum',[-1.45,-1.85,0]],['Spleen',[2.5,1.0+0.6*(s-1),-0.9]]].forEach(([t,v])=>tag(t,v,dim));
+  if(segOn)for(const k in SL)tag(SN[k],SL[k],'seg');
+  if(FX[p.id])FX[p.id](cf);
+  const box=$('#tags');box.innerHTML=tags.map(t=>`<span class="tag ${t.k}">${t.t}</span>`).join('');tagEls=[...box.children];
+ };
+ $('#op').addEventListener('input',e=>{opv=+e.target.value;if(liverMesh){liverMesh.material.opacity=opv;liverMesh.material.depthWrite=opv>0.97;liverMesh.material.needsUpdate=true;}});
+
+ const CAM={home:{p:[0.6,0.9,8.2],t:[-0.2,0.1,0]},wide:{p:[1.2,1.2,9.4],t:[0,-0.1,0]},liver:{p:[-0.9,1.4,6.4],t:[-0.6,0.6,0]},right:{p:[-5,1.4,5.2],t:[-1.0,0.5,0]},hilum:{p:[-0.9,-0.4,5.2],t:[-0.6,-0.3,0]},back:{p:[-1.4,2.6,-6.6],t:[-0.4,0.7,-0.4]},gb:{p:[-2.4,-1.1,5.4],t:[-0.85,-0.2,0.5]},panc:{p:[-0.3,-1.9,5.4],t:[-0.5,-1.0,-0.1]}};
+ const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let F=null;
+ fly=k=>{const c=CAM[k]||CAM.home,p1=V(c.p),t1=V(c.t);if(rm){C.position.copy(p1);O.target.copy(t1);return;}F={p0:C.position.clone(),t0:O.target.clone(),p1,t1,s:performance.now()};};
+ home=()=>fly(cur.cam);
+ O.addEventListener('start',()=>{F=null;});
+ const roV=new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;R.setSize(w,h,false);C.aspect=w/h;C.fov=C.aspect<1.15?Math.min(62,38*Math.pow(1.15/C.aspect,0.85)):38;C.updateProjectionMatrix();});roV.observe(view);
+ let vis=true;const ioV=new IntersectionObserver(es=>{vis=es[0].isIntersecting;});ioV.observe(view);
+ const pv=new T.Vector3();
+ const place=()=>{const w=view.clientWidth,h=view.clientHeight;for(let i=0;i<tags.length;i++){const e=tagEls[i];if(!e)continue;pv.copy(tags[i].v).project(C);if(!labOn||pv.z>1){e.style.display='none';continue;}e.style.display='';e.style.left=((pv.x+1)/2*w).toFixed(1)+'px';e.style.top=((1-pv.y)/2*h).toFixed(1)+'px';}};
+ const loop=now=>{requestAnimationFrame(loop);if(!vis)return;if(F){const q=Math.min(1,(now-F.s)/900),e=q<0.5?2*q*q:1-((-2*q+2)**2)/2;C.position.lerpVectors(F.p0,F.p1,e);O.target.lerpVectors(F.t0,F.t1,e);if(q>=1)F=null;}O.update();R.render(S,C);place();};
+ requestAnimationFrame(loop);
+}
+let has3d=false;
+try{if(!window.THREE||!THREE.OrbitControls)throw new Error('no lib');init3d();has3d=true;}
+catch(e){$('#view').classList.add('no3d');$('#hint').textContent='The 3D view needs WebGL and could not start here. The notes and the CT lab below still work.';}
+
+const sync=()=>{$('#bSeg').setAttribute('aria-pressed',String(segOn));$('#bLab').setAttribute('aria-pressed',String(labOn));};
+function select(id){
+ const p=P.find(q=>q.id===id)||P[0];cur=p;segOn=p.id==='normal';
+ card(p);drawLab();$('#side').scrollTop=0;
+ if(has3d){opv=(p.m&&p.m.op)||0.62;$('#op').value=opv;sync();build();fly(p.cam);}
+}
+$('#pick').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const id=b.dataset.id;if(location.hash.slice(1)===id)select(id);else location.hash=id;});
+addEventListener('hashchange',()=>select(location.hash.slice(1)));
+$('#bSeg').addEventListener('click',()=>{segOn=!segOn;sync();build();});
+$('#bLab').addEventListener('click',()=>{labOn=!labOn;sync();});
+$('#bHome').addEventListener('click',()=>home());
+select(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
